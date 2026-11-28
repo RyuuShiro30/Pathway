@@ -22,6 +22,9 @@ class DetectUnresolvedSessions extends Command
             ->where('end_time', '<', $cutoff)
             ->whereDoesntHave('noShowReport')
             ->whereDoesntHave('unresolvedSessionCase')
+            ->whereDoesntHave('rescheduleRequests', function ($query) {
+                $query->where('status', 'menunggu_respons');
+            })
             ->pluck('id');
 
         $created = 0;
@@ -42,7 +45,10 @@ class DetectUnresolvedSessions extends Command
                     !$session->end_time ||
                     $session->end_time >= $cutoff ||
                     $session->noShowReport()->exists() ||
-                    $session->unresolvedSessionCase()->exists()
+                    $session->unresolvedSessionCase()->exists() ||
+                    $session->rescheduleRequests()
+                        ->where('status', 'menunggu_respons')
+                        ->exists()
                 ) {
                     return 0;
                 }

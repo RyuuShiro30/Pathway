@@ -31,6 +31,10 @@ export default function SessionIndex({
             label: `Dibatalkan (${counts?.dibatalkan ?? 0})`,
         },
         { key: "semua", label: `Semua (${counts?.semua ?? 0})` },
+        {
+            key: "perlu_ditinjau",
+            label: `Sesi Perlu Ditinjau (${counts?.perlu_ditinjau ?? 0})`,
+        },
     ];
 
     const statusBadge = (status) => {
@@ -43,7 +47,11 @@ export default function SessionIndex({
         };
 
         return (
-            <Badge variant={variants[status] ?? "default"} size="md" className="capitalize">
+            <Badge
+                variant={variants[status] ?? "default"}
+                size="md"
+                className="capitalize"
+            >
                 {status}
             </Badge>
         );
@@ -89,7 +97,7 @@ export default function SessionIndex({
                                     router.get(
                                         "/admin/sessions",
                                         { status: tab.key },
-                                        { preserveState: true }
+                                        { preserveState: true },
                                     )
                                 }
                                 className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
@@ -107,23 +115,57 @@ export default function SessionIndex({
                         <table className="w-full text-left text-sm">
                             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
                                 <tr>
-                                    <th className="px-6 py-4">Jadwal</th>
+                                    <th className="px-6 py-4">
+                                        {currentStatus === "perlu_ditinjau"
+                                            ? "Sesi"
+                                            : "Jadwal"}
+                                    </th>
                                     <th className="px-6 py-4">Mentor</th>
                                     <th className="px-6 py-4">Mentee</th>
-                                    <th className="px-6 py-4">Status</th>
-                                    <th className="px-6 py-4">Pembayaran</th>
+                                    <th className="px-6 py-4">
+                                        {currentStatus === "perlu_ditinjau"
+                                            ? "Waktu Berakhir"
+                                            : "Status"}
+                                    </th>
+                                    <th className="px-6 py-4">
+                                        {currentStatus === "perlu_ditinjau"
+                                            ? "Pemeriksaan"
+                                            : "Pembayaran"}
+                                    </th>
+                                    {currentStatus === "perlu_ditinjau" && (
+                                        <th className="px-6 py-4">Tindakan</th>
+                                    )}
                                 </tr>
                             </thead>
+
                             <tbody className="divide-y divide-slate-100">
                                 {sessions.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-10">
-                                            <EmptyState message="Tidak ada sesi pada kategori ini." />
+                                        <td
+                                            colSpan={
+                                                currentStatus ===
+                                                "perlu_ditinjau"
+                                                    ? 6
+                                                    : 5
+                                            }
+                                            className="px-6 py-10"
+                                        >
+                                            <EmptyState
+                                                message={
+                                                    currentStatus ===
+                                                    "perlu_ditinjau"
+                                                        ? "Tidak ada sesi yang perlu ditinjau."
+                                                        : "Tidak ada sesi pada kategori ini."
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 ) : (
                                     sessions.map((session) => (
-                                        <tr key={session.id} className="hover:bg-slate-50/70">
+                                        <tr
+                                            key={session.id}
+                                            className="hover:bg-slate-50/70"
+                                        >
                                             <td className="px-6 py-4">
                                                 <p className="font-semibold text-slate-800">
                                                     Sesi #{session.id}
@@ -134,12 +176,19 @@ export default function SessionIndex({
                                                     {session.end_time ?? "-"}
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-slate-400">
-                                                    {session.duration_hours} jam ·{" "}
+                                                    {session.duration_hours} jam
+                                                    ·{" "}
                                                     {session.is_free_session
                                                         ? "Gratis"
-                                                        : `Rp ${Number(session.price_snapshot || 0).toLocaleString("id-ID")}`}
+                                                        : `Rp ${Number(
+                                                              session.price_snapshot ||
+                                                                  0,
+                                                          ).toLocaleString(
+                                                              "id-ID",
+                                                          )}`}
                                                 </p>
                                             </td>
+
                                             <td className="px-6 py-4">
                                                 <p className="font-medium text-slate-800">
                                                     {session.mentor.name}
@@ -147,12 +196,14 @@ export default function SessionIndex({
                                                 <p className="text-xs text-slate-400">
                                                     {session.mentor.email}
                                                 </p>
-                                                {session.mentor.is_suspended && (
+                                                {session.mentor
+                                                    .is_suspended && (
                                                     <p className="mt-1 text-xs font-semibold text-rose-600">
                                                         Akun disuspend
                                                     </p>
                                                 )}
                                             </td>
+
                                             <td className="px-6 py-4">
                                                 <p className="font-medium text-slate-800">
                                                     {session.student.name}
@@ -161,33 +212,73 @@ export default function SessionIndex({
                                                     {session.student.email}
                                                 </p>
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    {statusBadge(session.status)}
-                                                    {session.is_overdue && (
+
+                                            {currentStatus ===
+                                            "perlu_ditinjau" ? (
+                                                <>
+                                                    <td className="px-6 py-4">
+                                                        <p className="font-medium text-slate-700">
+                                                            {session.end_time ??
+                                                                "-"}
+                                                        </p>
+                                                        <p className="mt-1 text-xs text-slate-400">
+                                                            Waktu akhir sesi
+                                                        </p>
+                                                    </td>
+
+                                                    <td className="px-6 py-4">
                                                         <Badge
-                                                            variant="dangerBold"
+                                                            variant="warning"
                                                             size="md"
                                                         >
-                                                            Lewat Jadwal
+                                                            Perlu Ditinjau
                                                         </Badge>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <p className="text-xs text-slate-500">
-                                                    DP:{" "}
-                                                    <span className="font-medium capitalize text-slate-700">
-                                                        {session.payment_dp_status ?? "-"}
-                                                    </span>
-                                                </p>
-                                                <p className="text-xs text-slate-500">
-                                                    Refund:{" "}
-                                                    <span className="font-medium capitalize text-slate-700">
-                                                        {session.refund_status ?? "-"}
-                                                    </span>
-                                                </p>
-                                            </td>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <Link
+                                                            href={`/admin/unresolved-sessions/${session.unresolved_case_id}`}
+                                                            className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-[#6594B1] transition hover:bg-slate-50"
+                                                        >
+                                                            Lihat Detail
+                                                        </Link>
+                                                    </td>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <td className="px-6 py-4">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            {statusBadge(
+                                                                session.status,
+                                                            )}
+                                                            {session.is_overdue && (
+                                                                <Badge
+                                                                    variant="dangerBold"
+                                                                    size="md"
+                                                                >
+                                                                    Lewat Jadwal
+                                                                </Badge>
+                                                            )}
+                                                        </div>
+                                                    </td>
+
+                                                    <td className="px-6 py-4">
+                                                        <p className="text-xs text-slate-500">
+                                                            DP:{" "}
+                                                            <span className="font-medium capitalize text-slate-700">
+                                                                {session.payment_dp_status ??
+                                                                    "-"}
+                                                            </span>
+                                                        </p>
+                                                        <p className="text-xs text-slate-500">
+                                                            Refund:{" "}
+                                                            <span className="font-medium capitalize text-slate-700">
+                                                                {session.refund_status ??
+                                                                    "-"}
+                                                            </span>
+                                                        </p>
+                                                    </td>
+                                                </>
+                                            )}
                                         </tr>
                                     ))
                                 )}

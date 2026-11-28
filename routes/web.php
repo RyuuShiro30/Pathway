@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\AdminPointController;
 use App\Http\Controllers\Admin\AdminRefundReportController;
 use App\Http\Controllers\Admin\AdminReviewController;
 use App\Http\Controllers\Admin\AdminSessionController;
+use App\Http\Controllers\Admin\AdminUnresolvedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CourseController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\TransactionHistoryController;
+use App\Http\Controllers\UnresolvedCaseInquiryResponseController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -185,6 +187,12 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
 
     Route::get('/sessions', [AdminSessionController::class, 'index'])
         ->name('sessions.index');
+    Route::get('/unresolved-sessions/{case}', [AdminUnresolvedSessionController::class, 'show'])
+        ->whereNumber('case')
+        ->name('unresolved-sessions.show');
+    Route::post('/unresolved-sessions/{case}/inquiries', [AdminUnresolvedSessionController::class, 'storeInquiry'])
+        ->whereNumber('case')
+        ->name('unresolved-sessions.inquiries.store');
 
     Route::get('/mentors', [AdminMentorController::class, 'index'])
         ->name('mentors.index');
@@ -442,6 +450,9 @@ Route::middleware('auth')->group(function () {
         ->name('mentor.session.cancel');
 
     // No-show (dipakai murid dan mentor)
+    Route::post('/unresolved-case-inquiries/{recipient}/respond', [UnresolvedCaseInquiryResponseController::class, 'store'])
+        ->whereNumber('recipient')
+        ->name('unresolved-case-inquiries.respond');
 
     // Mentor Refund & No Show
     Route::patch('/mentor/session/{id}/refund', [MentoringSessionController::class, 'completeRefund'])
