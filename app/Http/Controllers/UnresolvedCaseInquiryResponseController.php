@@ -8,9 +8,32 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class UnresolvedCaseInquiryResponseController extends Controller
 {
+    public function show(UnresolvedCaseInquiryRecipient $recipient)
+    {
+        abort_unless(
+            $recipient->user_id === auth()->id() &&
+                $recipient->recipient_role === 'mentor',
+            403
+        );
+
+        $recipient->load([
+            'inquiry.unresolvedSessionCase.mentoringSession.student',
+            'inquiry.unresolvedSessionCase.mentoringSession.mentor',
+            'inquiry',
+        ]);
+
+        $case = $recipient->inquiry->unresolvedSessionCase;
+
+        abort_if($case->resolved_at !== null, 403);
+
+        return Inertia::render('Mentor/UnresolvedInquiryResponse', [
+            'recipient' => $recipient,
+        ]);
+    }
     public function store(Request $request, UnresolvedCaseInquiryRecipient $recipient)
     {
         // Pastikan permintaan klarifikasi ditujukan kepada user yang login

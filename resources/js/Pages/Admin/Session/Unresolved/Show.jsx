@@ -811,9 +811,7 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                                                                                     >
                                                                                         Buka
                                                                                         Bukti
-                                                                                        <span aria-hidden="true">
-                                                                                            ↗
-                                                                                        </span>
+                                                                                        <span aria-hidden="true"></span>
                                                                                     </a>
                                                                                 </div>
                                                                             ),

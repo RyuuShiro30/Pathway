@@ -454,6 +454,12 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('recipient')
         ->name('unresolved-case-inquiries.respond');
 
+    //klarifikasi 
+    Route::get(
+        '/unresolved-case-inquiries/{recipient}',
+        [UnresolvedCaseInquiryResponseController::class, 'show']
+    )->name('unresolved-case-inquiries.show');
+
     // Mentor Refund & No Show
     Route::patch('/mentor/session/{id}/refund', [MentoringSessionController::class, 'completeRefund'])
         ->whereNumber('id')
