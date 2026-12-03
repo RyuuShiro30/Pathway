@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\UnresolvedCaseInquiryRecipient;
+use App\Models\UnresolvedCaseInquiry;
 use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -51,8 +51,15 @@ class UnresolvedCaseInquiryResponseController extends Controller
         $inquiry = $recipient->inquiry;
         $case = $inquiry->unresolvedSessionCase;
 
+        // Respons hanya dapat dikirim dalam batas waktu 48 jam.
+        if ($inquiry->deadline_at && now()->gt($inquiry->deadline_at)) {
+            throw ValidationException::withMessages([
+                'response' => 'Batas waktu klarifikasi 48 jam telah berakhir.',
+            ]);
+        }
+
         // Kasus yang telah ditutup tidak dapat direspons
-        if ($case->resolved_at !== null || $case->decision !== null) {
+        if ($case->resolved_at !== null) {
             throw ValidationException::withMessages([
                 'response' => 'Kasus ini telah ditutup.',
             ]);
@@ -111,9 +118,24 @@ class UnresolvedCaseInquiryResponseController extends Controller
                     ->firstOrFail();
 
                 // Pastikan kasus belum ditutup
-                if ($lockedCase->resolved_at !== null || $lockedCase->decision !== null) {
+                if ($lockedCase->resolved_at !== null) {
                     throw ValidationException::withMessages([
                         'response' => 'Kasus ini telah ditutup.',
+                    ]);
+                }
+
+                // Kunci data inquiry agar tenggat tidak berubah selama respons disimpan.
+                $lockedInquiry = UnresolvedCaseInquiry::whereKey(
+                    $recipient->inquiry_id
+                )->lockForUpdate()->firstOrFail();
+
+                // Periksa kembali tenggat setelah data dikunci.
+                if (
+                    $lockedInquiry->deadline_at
+                    && now()->gt($lockedInquiry->deadline_at)
+                ) {
+                    throw ValidationException::withMessages([
+                        'response' => 'Batas waktu klarifikasi 48 jam telah berakhir.',
                     ]);
                 }
 

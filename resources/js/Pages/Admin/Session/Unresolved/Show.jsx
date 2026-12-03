@@ -12,6 +12,17 @@ export default function UnresolvedSessionShow({ case: caseData }) {
         admin_note: "",
     });
 
+    const {
+        data: decisionData,
+        setData: setDecisionData,
+        patch: submitDecision,
+        processing: decisionProcessing,
+        errors: decisionErrors,
+    } = useForm({
+        decision: caseData.decision ?? "",
+        admin_note: caseData.admin_note ?? "",
+    });
+
     const inquiryCount = caseData.inquiries?.length ?? 0;
     const canSendInquiry = inquiryCount < 2;
     const nextInquiryStage = inquiryCount + 1;
@@ -24,6 +35,15 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                 reset();
             },
         });
+    };
+
+    const handleSubmitDecision = () => {
+        submitDecision(
+            route("admin.unresolved-sessions.decision", caseData.id),
+            {
+                preserveScroll: true,
+            },
+        );
     };
 
     const session = caseData?.mentoring_session ?? {};
@@ -405,23 +425,23 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                     <div className="mb-5 rounded-xl border border-slate-300 bg-white p-4 shadow-sm md:p-5">
                         <h2 className="flex items-center gap-2 text-base font-semibold text-slate-800">
                             <span className="h-5 w-1 rounded-full bg-blue-500"></span>
-                            Minta Keterangan
+                            Minta Klarifikasi
                         </h2>
 
                         <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                            Admin dapat meminta keterangan dari mentee, mentor,
+                            Admin dapat meminta Klarifikasi dari mentee, mentor,
                             atau kedua pihak untuk memperoleh informasi mengenai
                             pelaksanaan sesi sebelum menentukan tindak lanjut.
                         </p>
 
                         <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
                             <p className="text-sm font-medium text-amber-800">
-                                Ketentuan Permintaan Keterangan
+                                Ketentuan Permintaan Klarifikasi
                             </p>
 
                             <ul className="mt-2 space-y-1 text-xs leading-relaxed text-amber-700">
                                 <li>
-                                    • Maksimal 2 tahap permintaan keterangan
+                                    • Maksimal 2 tahap permintaan klarifikasi
                                     untuk setiap kasus.
                                 </li>
                                 <li>
@@ -450,7 +470,7 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                                         }
                                         className="inline-flex items-center gap-2 rounded-lg bg-[#6594B1] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#527E99]"
                                     >
-                                        Minta Keterangan Tahap{" "}
+                                        Minta Klarifikasi Tahap{" "}
                                         {nextInquiryStage}
                                         <span
                                             className={`transition-transform duration-200 ${
@@ -504,12 +524,12 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                             ) : (
                                 <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
                                     <p className="text-sm font-medium text-slate-700">
-                                        Batas permintaan keterangan telah
+                                        Batas permintaan klarifikasi telah
                                         tercapai.
                                     </p>
                                     <p className="mt-1 text-sm text-slate-500">
                                         Kasus ini telah memiliki 2 tahap
-                                        permintaan keterangan. Admin dapat
+                                        permintaan klarifikasi. Admin dapat
                                         melanjutkan peninjauan dan menetapkan
                                         keputusan berdasarkan informasi serta
                                         bukti yang tersedia.
@@ -534,7 +554,7 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                                             htmlFor="admin_note"
                                             className="mb-2 block text-sm font-medium text-slate-700"
                                         >
-                                            Tuliskan pertanyaan atau keterangan
+                                            Tuliskan pertanyaan atau klarifikasi
                                             yang perlu dijelaskan oleh pihak
                                             terkait
                                         </label>
@@ -607,7 +627,7 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                         </h2>
 
                         <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                            Riwayat permintaan keterangan yang telah dikirim
+                            Riwayat permintaan klarifikasi yang telah dikirim
                             kepada mentor atau mentee dalam proses peninjauan.
                         </p>
 
@@ -620,7 +640,7 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <h3 className="font-semibold text-slate-800">
-                                                Permintaan Keterangan Tahap{" "}
+                                                Permintaan Klarifikasi Tahap{" "}
                                                 {inquiry.stage}
                                             </h3>
 
@@ -834,6 +854,145 @@ export default function UnresolvedSessionShow({ case: caseData }) {
                                     untuk kasus ini.
                                 </p>
                             </div>
+                        )}
+                    </div>
+
+                    {/* Keputusan Admin */}
+                    <div className="mb-5 rounded-xl border border-slate-300 bg-white p-4 shadow-sm md:p-5">
+                        <div className="mb-4 flex items-center gap-2">
+                            <span className="h-5 w-1 rounded-full bg-blue-500"></span>
+                            <h2 className="text-base font-semibold text-slate-800">
+                                Keputusan Peninjauan Admin
+                            </h2>
+                        </div>
+
+                        <p className="mb-4 text-sm leading-relaxed text-slate-500">
+                            Setelah memeriksa informasi sesi, keterangan, dan
+                            bukti yang tersedia, admin dapat menentukan hasil
+                            peninjauan kasus.
+                        </p>
+
+                        {caseData.resolved_at ? (
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                                <p className="text-sm font-medium text-slate-700">
+                                    Kasus ini sudah selesai ditinjau.
+                                </p>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Keputusan: {caseData.decision ?? "-"}
+                                </p>
+                            </div>
+                        ) : (
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    handleSubmitDecision();
+                                }}
+                                className="space-y-4"
+                            >
+                                <div>
+                                    <label
+                                        htmlFor="decision"
+                                        className="mb-2 block text-sm font-medium text-slate-700"
+                                    >
+                                        Hasil Peninjauan
+                                    </label>
+
+                                    <select
+                                        id="decision"
+                                        value={decisionData.decision}
+                                        onChange={(e) =>
+                                            setDecisionData(
+                                                "decision",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                        required
+                                    >
+                                        <option value="">
+                                            Pilih hasil peninjauan
+                                        </option>
+                                        <option value="sesi_selesai">
+                                            Sesi Selesai
+                                        </option>
+                                        <option value="mentor_no_show">
+                                            Mentor Tidak Hadir
+                                        </option>
+                                        <option value="mentee_no_show">
+                                            Mentee Tidak Hadir
+                                        </option>
+                                        <option value="tidak_dapat_disimpulkan">
+                                            Tidak Dapat Disimpulkan
+                                        </option>
+                                        <option value="perlu_ditinjau">
+                                            Perlu Ditinjau Kembali
+                                        </option>
+                                    </select>
+
+                                    {decisionErrors.decision && (
+                                        <p className="mt-1 text-sm text-red-600">
+                                            {decisionErrors.decision}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="decision_admin_note"
+                                        className="mb-2 block text-sm font-medium text-slate-700"
+                                    >
+                                        Alasan dan Catatan Keputusan
+                                    </label>
+
+                                    <textarea
+                                        id="decision_admin_note"
+                                        value={decisionData.admin_note}
+                                        onChange={(e) =>
+                                            setDecisionData(
+                                                "admin_note",
+                                                e.target.value,
+                                            )
+                                        }
+                                        rows={4}
+                                        maxLength={5000}
+                                        required
+                                        placeholder="Tuliskan alasan keputusan berdasarkan hasil pemeriksaan keterangan dan bukti yang tersedia."
+                                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                    />
+
+                                    {decisionErrors.admin_note && (
+                                        <p className="mt-1 text-sm text-red-600">
+                                            {decisionErrors.admin_note}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                                    <p className="text-sm leading-relaxed text-amber-800">
+                                        Pastikan keputusan didasarkan pada
+                                        informasi dan bukti yang tersedia. Jika
+                                        bukti belum cukup, admin dapat memilih
+                                        Perlu Ditinjau Kembali. Keputusan
+                                        tersebut tidak menutup kasus.
+                                    </p>
+                                </div>
+
+                                <div className="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            decisionProcessing ||
+                                            !decisionData.decision ||
+                                            !decisionData.admin_note.trim()
+                                        }
+                                        className="rounded-lg bg-[#6594B1] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#527E99] disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {decisionProcessing
+                                            ? "Menyimpan..."
+                                            : "Simpan Keputusan"}
+                                    </button>
+                                </div>
+                            </form>
                         )}
                     </div>
                 </div>

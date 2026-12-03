@@ -193,6 +193,9 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::post('/unresolved-sessions/{case}/inquiries', [AdminUnresolvedSessionController::class, 'storeInquiry'])
         ->whereNumber('case')
         ->name('unresolved-sessions.inquiries.store');
+    Route::patch('/unresolved-sessions/{case}/decision', [AdminUnresolvedSessionController::class, 'storeDecision'])
+        ->whereNumber('case')
+        ->name('unresolved-sessions.decision');
 
     Route::get('/mentors', [AdminMentorController::class, 'index'])
         ->name('mentors.index');
