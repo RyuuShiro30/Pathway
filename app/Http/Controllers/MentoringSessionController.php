@@ -20,6 +20,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Services\MentoringSessionCompletionService;
 
 class MentoringSessionController extends Controller
 {
@@ -1802,7 +1803,11 @@ class MentoringSessionController extends Controller
     }
 
     // PATCH - mentor submit bukti mentoring dan selesaikan sesi
-    public function completeSession(Request $request, $id)
+    public function completeSession(
+        Request $request,
+        $id,
+        MentoringSessionCompletionService $completionService
+    )
     {
         $request->validate([
             'proof_file' => 'required|image|max:5120',
@@ -1811,7 +1816,7 @@ class MentoringSessionController extends Controller
 
         $proofPath = $request->file('proof_file')->store('session-proofs', 'local');
 
-        DB::transaction(function () use ($request, $id, $proofPath) {
+        DB::transaction(function () use ($request, $id, $proofPath, $completionService) {
             $session = MentoringSession::where('mentor_id', Auth::id())
                 ->where('id', $id)
                 ->where('status', 'berlangsung')
@@ -1824,34 +1829,7 @@ class MentoringSessionController extends Controller
                 'notes_from_mentor' => $request->notes_from_mentor,
             ]);
 
-            // Poin hanya diberikan untuk sesi mentoring gratis.
-            // Poin masuk ke akun mentor, bukan mentee.
-            if ($session->is_free_session) {
-                $alreadyAwarded = DB::table('point_transactions')
-                    ->where('user_id', $session->mentor_id)
-                    ->where('transaction_type', 'earned_mentoring')
-                    ->where('related_id', $session->id)
-                    ->exists();
-
-                if (! $alreadyAwarded) {
-                    DB::table('point_transactions')->insert([
-                        'user_id' => $session->mentor_id,
-                        'amount' => 100,
-                        'transaction_type' => 'earned_mentoring',
-                        'description' => 'Poin dari sesi mentoring gratis #'.$session->id,
-                        'related_id' => $session->id,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                }
-            }
-
-            $session->student?->notify(
-                new SessionEvent(
-                    'Menunggu Ulasan: sesi mentoring Anda sudah selesai. Beri rating dan ulasan untuk mentor.',
-                    '/sessions/'.$session->id.'/review'
-                )
-            );
+            $completionService->applyCompletionEffects($session);
         });
 
         return redirect()->route('mentor.dashboard')

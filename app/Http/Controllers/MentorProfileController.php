@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MentoringSession;
 use App\Models\MentorProfile;
+use App\Models\UnresolvedCaseInquiryRecipient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -248,6 +249,20 @@ class MentorProfileController extends Controller
             ")
             ->value('balance');
 
+        $unresolvedCaseInquiries = UnresolvedCaseInquiryRecipient::query()
+            ->where('user_id', Auth::id())
+            ->where('recipient_role', 'mentor')
+            ->whereHas('inquiry.unresolvedSessionCase', function ($query) {
+                $query->whereNull('resolved_at');
+            })
+            ->with([
+                'inquiry.unresolvedSessionCase.mentoringSession.student',
+                'inquiry.unresolvedSessionCase.mentoringSession',
+                'inquiry',
+            ])
+            ->orderByDesc('created_at')
+            ->get();
+
         return Inertia::render('Mentor/Dashboard', [
             'mentorProfile' => $mentorProfile,
             'bookingRequests' => $requests,
@@ -258,6 +273,7 @@ class MentorProfileController extends Controller
             'confirmedSessions' => $confirmedSessions,
             'pendingFinalPayments' => $pendingFinalPayments,
             'pointsBalance' => $pointsBalance,
+            'unresolvedCaseInquiries' => $unresolvedCaseInquiries,
         ]);
     }
 

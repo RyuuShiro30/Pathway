@@ -137,7 +137,7 @@ export default function Dashboard({
     pendingFinalPayments = [],
     pointsBalance = 0,
 }) {
-    const { auth, flash } = usePage().props;
+    const { auth, flash, unresolvedCaseInquiries = [] } = usePage().props;
     const safeBookingRequests = Array.isArray(bookingRequests)
         ? bookingRequests
         : [];
@@ -453,13 +453,22 @@ export default function Dashboard({
     // Pill filter counts for Sesi Terjadwal
     const sessionPillCounts = {
         semua: safeConfirmedSessions.length,
-        dikonfirmasi: safeConfirmedSessions.filter((s) => s.status === "dikonfirmasi").length,
-        berlangsung: safeConfirmedSessions.filter((s) => s.status === "berlangsung").length,
+        dikonfirmasi: safeConfirmedSessions.filter(
+            (s) => s.status === "dikonfirmasi",
+        ).length,
+        berlangsung: safeConfirmedSessions.filter(
+            (s) => s.status === "berlangsung",
+        ).length,
         no_show: safeConfirmedSessions.filter(
-            (s) => s.no_show_report && ["menunggu_respons", "disanggah"].includes(s.no_show_report.status),
+            (s) =>
+                s.no_show_report &&
+                ["menunggu_respons", "disanggah"].includes(
+                    s.no_show_report.status,
+                ),
         ).length,
         gratis: safeConfirmedSessions.filter((s) => s.is_free_session).length,
-        berbayar: safeConfirmedSessions.filter((s) => !s.is_free_session).length,
+        berbayar: safeConfirmedSessions.filter((s) => !s.is_free_session)
+            .length,
     };
 
     const sessionPillDefs = [
@@ -478,23 +487,43 @@ export default function Dashboard({
     // Filter Sesi Terjadwal berdasarkan pill
     const filteredConfirmedSessions = safeConfirmedSessions.filter(
         (session) => {
-            if (sessionPillFilter === "dikonfirmasi") return session.status === "dikonfirmasi";
-            if (sessionPillFilter === "berlangsung") return session.status === "berlangsung";
+            if (sessionPillFilter === "dikonfirmasi")
+                return session.status === "dikonfirmasi";
+            if (sessionPillFilter === "berlangsung")
+                return session.status === "berlangsung";
             if (sessionPillFilter === "no_show")
-                return session.no_show_report && ["menunggu_respons", "disanggah"].includes(session.no_show_report.status);
+                return (
+                    session.no_show_report &&
+                    ["menunggu_respons", "disanggah"].includes(
+                        session.no_show_report.status,
+                    )
+                );
             if (sessionPillFilter === "gratis") return session.is_free_session;
-            if (sessionPillFilter === "berbayar") return !session.is_free_session;
+            if (sessionPillFilter === "berbayar")
+                return !session.is_free_session;
             return true;
         },
     );
 
     // Pagination for Sesi Terjadwal (5 per page)
     const SESSION_PAGE_SIZE = 5;
-    const sessionTotalPages = Math.max(1, Math.ceil(filteredConfirmedSessions.length / SESSION_PAGE_SIZE));
-    const sessionCurrentPage = Math.min(Math.max(1, sessionPage), sessionTotalPages);
+    const sessionTotalPages = Math.max(
+        1,
+        Math.ceil(filteredConfirmedSessions.length / SESSION_PAGE_SIZE),
+    );
+    const sessionCurrentPage = Math.min(
+        Math.max(1, sessionPage),
+        sessionTotalPages,
+    );
     const sessionStartIdx = (sessionCurrentPage - 1) * SESSION_PAGE_SIZE;
-    const sessionEndIdx = Math.min(sessionStartIdx + SESSION_PAGE_SIZE, filteredConfirmedSessions.length);
-    const paginatedSessions = filteredConfirmedSessions.slice(sessionStartIdx, sessionEndIdx);
+    const sessionEndIdx = Math.min(
+        sessionStartIdx + SESSION_PAGE_SIZE,
+        filteredConfirmedSessions.length,
+    );
+    const paginatedSessions = filteredConfirmedSessions.slice(
+        sessionStartIdx,
+        sessionEndIdx,
+    );
 
     // Filter timeSlots berdasarkan tab waktu (Pagi, Siang, Malam, Semua)
     const filteredTimeSlots = timeSlots.filter((slot) => {
@@ -798,7 +827,7 @@ export default function Dashboard({
 
                     <StatCard
                         title="TOTAL POIN"
-                        value={Number(pointsBalance).toLocaleString('id-ID')}
+                        value={Number(pointsBalance).toLocaleString("id-ID")}
                         unit="poin tersedia"
                         badgeText="Reward Mentor"
                         badgeVariant="purple"
@@ -953,10 +982,15 @@ export default function Dashboard({
                             />
 
                             {/* Pill Filters */}
-                            <div className="-mx-2 mt-1 flex items-center gap-1.5 overflow-x-auto px-2 py-2 scrollbar-none sm:gap-2" style={{ WebkitOverflowScrolling: "touch" }}>
+                            <div
+                                className="-mx-2 mt-1 flex items-center gap-1.5 overflow-x-auto px-2 py-2 scrollbar-none sm:gap-2"
+                                style={{ WebkitOverflowScrolling: "touch" }}
+                            >
                                 {visiblePills.map((pill) => {
-                                    const count = sessionPillCounts[pill.value] ?? 0;
-                                    const isSelected = sessionPillFilter === pill.value;
+                                    const count =
+                                        sessionPillCounts[pill.value] ?? 0;
+                                    const isSelected =
+                                        sessionPillFilter === pill.value;
 
                                     return (
                                         <button
@@ -964,7 +998,9 @@ export default function Dashboard({
                                             type="button"
                                             aria-pressed={isSelected}
                                             onClick={() => {
-                                                setSessionPillFilter(pill.value);
+                                                setSessionPillFilter(
+                                                    pill.value,
+                                                );
                                                 setSessionPage(1);
                                             }}
                                             className={`inline-flex shrink-0 min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-[#527D98] focus:ring-offset-1 ${
@@ -990,142 +1026,46 @@ export default function Dashboard({
 
                             {paginatedSessions.length > 0 ? (
                                 <div className="mt-3 space-y-3">
-                                    {paginatedSessions.map(
-                                        (session) => {
-                                            const isOngoing =
-                                                session.status ===
-                                                "berlangsung";
-                                            const isCompleted =
-                                                session.status === "selesai";
+                                    {paginatedSessions.map((session) => {
+                                        const isOngoing =
+                                            session.status === "berlangsung";
+                                        const isCompleted =
+                                            session.status === "selesai";
 
-                                            return (
-                                                <Card
-                                                    key={session.id}
-                                                    variant="subtle"
-                                                    className="p-4 transition hover:border-slate-300 hover:shadow-xs"
-                                                >
-                                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                                        <div className="flex items-start gap-3">
-                                                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                        return (
+                                            <Card
+                                                key={session.id}
+                                                variant="subtle"
+                                                className="p-4 transition hover:border-slate-300 hover:shadow-xs"
+                                            >
+                                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                                    <div className="flex items-start gap-3">
+                                                        <div
+                                                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                                                                 isCompleted
                                                                     ? "bg-emerald-50 text-emerald-600"
                                                                     : isOngoing
                                                                       ? "bg-emerald-100 text-emerald-700"
                                                                       : "bg-slate-100 text-slate-500"
-                                                            }`}>
-                                                                {isCompleted ? (
-                                                                    <svg
-                                                                        className="h-5 w-5"
-                                                                        fill="none"
-                                                                        viewBox="0 0 24 24"
-                                                                        stroke="currentColor"
-                                                                        strokeWidth="2.5"
-                                                                    >
-                                                                        <path
-                                                                            strokeLinecap="round"
-                                                                            strokeLinejoin="round"
-                                                                            d="M5 13l4 4L19 7"
-                                                                        />
-                                                                    </svg>
-                                                                ) : (
-                                                                    <svg
-                                                                        className="h-5 w-5"
-                                                                        fill="none"
-                                                                        viewBox="0 0 24 24"
-                                                                        stroke="currentColor"
-                                                                    >
-                                                                        <path
-                                                                            strokeLinecap="round"
-                                                                            strokeLinejoin="round"
-                                                                            strokeWidth="2"
-                                                                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-                                                                        />
-                                                                    </svg>
-                                                                )}
-                                                            </div>
-
-                                                            <div>
-                                                                <div className="flex flex-wrap items-center gap-2">
-                                                                    <h3 className="text-sm font-bold text-slate-900">
-                                                                        {session
-                                                                            .student
-                                                                            ?.name ??
-                                                                            "Student"}
-                                                                    </h3>
-                                                                    <Badge
-                                                                        variant={
-                                                                            isOngoing
-                                                                                ? "successBold"
-                                                                                : isCompleted
-                                                                                  ? "success"
-                                                                                  : "primary"
-                                                                        }
-                                                                        size="xs"
-                                                                    >
-                                                                        {isOngoing
-                                                                            ? "● Berlangsung"
-                                                                            : isCompleted
-                                                                              ? "Selesai"
-                                                                              : "Dikonfirmasi"}
-                                                                    </Badge>
-                                                                    <span className="text-[11px] font-medium text-slate-400">
-                                                                        {session.is_free_session
-                                                                            ? "Sesi Gratis"
-                                                                            : "Sesi Berbayar"}
-                                                                    </span>
-                                                                </div>
-
-                                                                <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                                                                    <svg
-                                                                        className="h-3.5 w-3.5 text-slate-400"
-                                                                        fill="none"
-                                                                        viewBox="0 0 24 24"
-                                                                        stroke="currentColor"
-                                                                    >
-                                                                        <path
-                                                                            strokeLinecap="round"
-                                                                            strokeLinejoin="round"
-                                                                            strokeWidth="2"
-                                                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                                        />
-                                                                    </svg>
-                                                                    {formatSessionDateTime(
-                                                                        session.schedule_time,
-                                                                    )}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="shrink-0">
-                                                            <Button
-                                                                href={route(
-                                                                    "mentor.session.tracking",
-                                                                    session.id,
-                                                                )}
-                                                                variant="secondary"
-                                                                size="sm"
-                                                            >
-                                                                Kelola Sesi
-                                                                <span aria-hidden="true">
-                                                                    &gt;
-                                                                </span>
-                                                            </Button>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* No-Show Alert Banner jika ada sengketa */}
-                                                    {session.no_show_report &&
-                                                        [
-                                                            "menunggu_respons",
-                                                            "disanggah",
-                                                        ].includes(
-                                                            session
-                                                                .no_show_report
-                                                                .status,
-                                                        ) && (
-                                                            <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-900">
+                                                            }`}
+                                                        >
+                                                            {isCompleted ? (
                                                                 <svg
-                                                                    className="h-4 w-4 shrink-0 text-amber-600 mt-0.5"
+                                                                    className="h-5 w-5"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth="2.5"
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        d="M5 13l4 4L19 7"
+                                                                    />
+                                                                </svg>
+                                                            ) : (
+                                                                <svg
+                                                                    className="h-5 w-5"
                                                                     fill="none"
                                                                     viewBox="0 0 24 24"
                                                                     stroke="currentColor"
@@ -1134,70 +1074,164 @@ export default function Dashboard({
                                                                         strokeLinecap="round"
                                                                         strokeLinejoin="round"
                                                                         strokeWidth="2"
-                                                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                                                                        d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
                                                                     />
                                                                 </svg>
-                                                                <div className="leading-relaxed">
+                                                            )}
+                                                        </div>
+
+                                                        <div>
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <h3 className="text-sm font-bold text-slate-900">
                                                                     {session
-                                                                        .no_show_report
-                                                                        .status ===
-                                                                    "disanggah" ? (
-                                                                        <>
-                                                                            <strong>
-                                                                                Laporan
-                                                                                no-show
-                                                                                disanggah:
-                                                                            </strong>{" "}
-                                                                            Menunggu
-                                                                            keputusan
-                                                                            admin
-                                                                            dan
-                                                                            verifikasi
-                                                                            log
-                                                                            kehadiran.
-                                                                        </>
-                                                                    ) : session
-                                                                          .no_show_report
-                                                                          .can_respond ? (
-                                                                        <>
-                                                                            <strong>
-                                                                                Anda
-                                                                                dilaporkan
-                                                                                tidak
-                                                                                hadir:
-                                                                            </strong>{" "}
-                                                                            Tanggapi
-                                                                            lewat
-                                                                            Kelola
-                                                                            Sesi
-                                                                            sebelum
-                                                                            batas
-                                                                            waktu.
-                                                                        </>
-                                                                    ) : (
-                                                                        <>
-                                                                            <strong>
-                                                                                Anda
-                                                                                melaporkan
-                                                                                no-show:
-                                                                            </strong>{" "}
-                                                                            Menunggu
-                                                                            tanggapan
-                                                                            pihak
-                                                                            lawan
-                                                                            sebelum
-                                                                            pengembalian
-                                                                            dana
-                                                                            diproses.
-                                                                        </>
-                                                                    )}
-                                                                </div>
+                                                                        .student
+                                                                        ?.name ??
+                                                                        "Student"}
+                                                                </h3>
+                                                                <Badge
+                                                                    variant={
+                                                                        isOngoing
+                                                                            ? "successBold"
+                                                                            : isCompleted
+                                                                              ? "success"
+                                                                              : "primary"
+                                                                    }
+                                                                    size="xs"
+                                                                >
+                                                                    {isOngoing
+                                                                        ? "● Berlangsung"
+                                                                        : isCompleted
+                                                                          ? "Selesai"
+                                                                          : "Dikonfirmasi"}
+                                                                </Badge>
+                                                                <span className="text-[11px] font-medium text-slate-400">
+                                                                    {session.is_free_session
+                                                                        ? "Sesi Gratis"
+                                                                        : "Sesi Berbayar"}
+                                                                </span>
                                                             </div>
-                                                        )}
-                                                </Card>
-                                            );
-                                        },
-                                    )}
+
+                                                            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                                                                <svg
+                                                                    className="h-3.5 w-3.5 text-slate-400"
+                                                                    fill="none"
+                                                                    viewBox="0 0 24 24"
+                                                                    stroke="currentColor"
+                                                                >
+                                                                    <path
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                        strokeWidth="2"
+                                                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                                                    />
+                                                                </svg>
+                                                                {formatSessionDateTime(
+                                                                    session.schedule_time,
+                                                                )}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="shrink-0">
+                                                        <Button
+                                                            href={route(
+                                                                "mentor.session.tracking",
+                                                                session.id,
+                                                            )}
+                                                            variant="secondary"
+                                                            size="sm"
+                                                        >
+                                                            Kelola Sesi
+                                                            <span aria-hidden="true">
+                                                                &gt;
+                                                            </span>
+                                                        </Button>
+                                                    </div>
+                                                </div>
+
+                                                {/* No-Show Alert Banner jika ada sengketa */}
+                                                {session.no_show_report &&
+                                                    [
+                                                        "menunggu_respons",
+                                                        "disanggah",
+                                                    ].includes(
+                                                        session.no_show_report
+                                                            .status,
+                                                    ) && (
+                                                        <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-900">
+                                                            <svg
+                                                                className="h-4 w-4 shrink-0 text-amber-600 mt-0.5"
+                                                                fill="none"
+                                                                viewBox="0 0 24 24"
+                                                                stroke="currentColor"
+                                                            >
+                                                                <path
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                    strokeWidth="2"
+                                                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                                                                />
+                                                            </svg>
+                                                            <div className="leading-relaxed">
+                                                                {session
+                                                                    .no_show_report
+                                                                    .status ===
+                                                                "disanggah" ? (
+                                                                    <>
+                                                                        <strong>
+                                                                            Laporan
+                                                                            no-show
+                                                                            disanggah:
+                                                                        </strong>{" "}
+                                                                        Menunggu
+                                                                        keputusan
+                                                                        admin
+                                                                        dan
+                                                                        verifikasi
+                                                                        log
+                                                                        kehadiran.
+                                                                    </>
+                                                                ) : session
+                                                                      .no_show_report
+                                                                      .can_respond ? (
+                                                                    <>
+                                                                        <strong>
+                                                                            Anda
+                                                                            dilaporkan
+                                                                            tidak
+                                                                            hadir:
+                                                                        </strong>{" "}
+                                                                        Tanggapi
+                                                                        lewat
+                                                                        Kelola
+                                                                        Sesi
+                                                                        sebelum
+                                                                        batas
+                                                                        waktu.
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <strong>
+                                                                            Anda
+                                                                            melaporkan
+                                                                            no-show:
+                                                                        </strong>{" "}
+                                                                        Menunggu
+                                                                        tanggapan
+                                                                        pihak
+                                                                        lawan
+                                                                        sebelum
+                                                                        pengembalian
+                                                                        dana
+                                                                        diproses.
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                            </Card>
+                                        );
+                                    })}
                                 </div>
                             ) : (
                                 <EmptyState
@@ -1210,25 +1244,37 @@ export default function Dashboard({
                             )}
 
                             {/* Pagination */}
-                            {filteredConfirmedSessions.length > SESSION_PAGE_SIZE && (
+                            {filteredConfirmedSessions.length >
+                                SESSION_PAGE_SIZE && (
                                 <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
                                     <p className="text-xs text-slate-500">
-                                        Menampilkan {sessionStartIdx + 1} - {sessionEndIdx} dari {filteredConfirmedSessions.length} sesi
+                                        Menampilkan {sessionStartIdx + 1} -{" "}
+                                        {sessionEndIdx} dari{" "}
+                                        {filteredConfirmedSessions.length} sesi
                                     </p>
                                     <div className="flex items-center gap-1">
                                         <button
                                             type="button"
                                             disabled={sessionCurrentPage <= 1}
-                                            onClick={() => setSessionPage(sessionCurrentPage - 1)}
+                                            onClick={() =>
+                                                setSessionPage(
+                                                    sessionCurrentPage - 1,
+                                                )
+                                            }
                                             className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             Sebelumnya
                                         </button>
-                                        {Array.from({ length: sessionTotalPages }, (_, i) => i + 1).map((page) => (
+                                        {Array.from(
+                                            { length: sessionTotalPages },
+                                            (_, i) => i + 1,
+                                        ).map((page) => (
                                             <button
                                                 key={page}
                                                 type="button"
-                                                onClick={() => setSessionPage(page)}
+                                                onClick={() =>
+                                                    setSessionPage(page)
+                                                }
                                                 className={`min-w-[28px] rounded-lg px-2 py-1 text-xs font-semibold transition ${
                                                     page === sessionCurrentPage
                                                         ? "bg-[#527D98] text-white shadow-xs"
@@ -1240,8 +1286,15 @@ export default function Dashboard({
                                         ))}
                                         <button
                                             type="button"
-                                            disabled={sessionCurrentPage >= sessionTotalPages}
-                                            onClick={() => setSessionPage(sessionCurrentPage + 1)}
+                                            disabled={
+                                                sessionCurrentPage >=
+                                                sessionTotalPages
+                                            }
+                                            onClick={() =>
+                                                setSessionPage(
+                                                    sessionCurrentPage + 1,
+                                                )
+                                            }
                                             className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             Selanjutnya
@@ -1526,7 +1579,8 @@ export default function Dashboard({
                                 title={`Pelunasan Menunggu Verifikasi (${safePendingFinalPayments.length})`}
                                 badge={
                                     <Badge variant="warning" size="sm">
-                                        {safePendingFinalPayments.length} Menunggu
+                                        {safePendingFinalPayments.length}{" "}
+                                        Menunggu
                                     </Badge>
                                 }
                                 className="border-b border-amber-100 pb-3 mb-4"
@@ -1983,8 +2037,127 @@ export default function Dashboard({
                             </Card>
                         )}
 
+                        {/* PERLU KLARIFIKASI ADMIN (A5) */}
+
+                        {/* PERLU KLARIFIKASI ADMIN */}
+                        <Card
+                            as="section"
+                            className="border border-[#D5E0E8] bg-white p-5 shadow-sm sm:p-6"
+                        >
+                            <SectionHeader
+                                title="Perlu Klarifikasi Admin"
+                                subtitle="Permintaan klarifikasi terkait sesi mentoring yang belum terselesaikan."
+                            />
+
+                            {unresolvedCaseInquiries.length === 0 ? (
+                                <EmptyState
+                                    title="Tidak ada permintaan klarifikasi"
+                                    description="Saat ini tidak ada permintaan klarifikasi dari admin."
+                                />
+                            ) : (
+                                <div className="mt-4 space-y-4">
+                                    {unresolvedCaseInquiries.map(
+                                        (recipient) => {
+                                            const inquiry = recipient.inquiry;
+                                            const session =
+                                                inquiry?.unresolved_session_case
+                                                    ?.mentoring_session;
+
+                                            return (
+                                                <div
+                                                    key={recipient.id}
+                                                    className="rounded-xl border border-[#CBD9E3] bg-white p-4 shadow-sm"
+                                                >
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                        <h3 className="font-semibold text-gray-900">
+                                                            Klarifikasi Sesi
+                                                            Mentoring
+                                                        </h3>
+
+                                                        <Badge>
+                                                            {recipient.response_status ===
+                                                            "responded"
+                                                                ? "Sudah Merespons"
+                                                                : "Menunggu Respons"}
+                                                        </Badge>
+                                                    </div>
+
+                                                    <div className="mt-3 space-y-2 text-sm text-gray-600">
+                                                        <p>
+                                                            <span className="font-medium text-gray-800">
+                                                                Mentee:
+                                                            </span>{" "}
+                                                            {session?.student
+                                                                ?.name ??
+                                                                "Belum tersedia"}
+                                                        </p>
+
+                                                        <p>
+                                                            <span className="font-medium text-gray-800">
+                                                                Jadwal:
+                                                            </span>{" "}
+                                                            {session?.schedule_time
+                                                                ? formatSessionDateTime(
+                                                                      session.schedule_time,
+                                                                  )
+                                                                : "-"}
+                                                        </p>
+
+                                                        <p>
+                                                            <span className="font-medium text-gray-800">
+                                                                Tahap
+                                                                Klarifikasi:
+                                                            </span>{" "}
+                                                            {inquiry?.stage ??
+                                                                "-"}
+                                                        </p>
+
+                                                        <div>
+                                                            <p className="font-medium text-gray-800">
+                                                                Ringkasan
+                                                                Permintaan:
+                                                            </p>
+                                                            <p className="mt-1 text-gray-600">
+                                                                {inquiry?.admin_note
+                                                                    ? `${inquiry.admin_note.slice(0, 120)}${inquiry.admin_note.length > 120 ? "..." : ""}`
+                                                                    : "Tidak ada catatan admin."}
+                                                            </p>
+                                                        </div>
+
+                                                        <p className="text-xs text-gray-500">
+                                                            Batas respons:{" "}
+                                                            {inquiry?.deadline_at
+                                                                ? formatSessionDateTime(
+                                                                      inquiry.deadline_at,
+                                                                  )
+                                                                : "-"}
+                                                        </p>
+                                                    </div>
+
+                                                    <div className="mt-4">
+                                                        <Link
+                                                            href={route(
+                                                                "unresolved-case-inquiries.show",
+                                                                recipient.id,
+                                                            )}
+                                                            className="inline-flex items-center rounded-lg border border-[#B8D5E5] bg-[#EAF4FA] px-4 py-2 text-sm font-medium text-[#527D98] transition hover:bg-[#DCECF5]"
+                                                        >
+                                                            Lihat Detail
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            );
+                                        },
+                                    )}
+                                </div>
+                            )}
+                        </Card>
+
                         {/* 5. PROFIL MENTOR (CARD) */}
-                        <Card as="section" className="border-transparent !bg-[#6594B1] p-5 sm:p-6 text-white shadow-sm">
+                        <Card
+                            as="section"
+                            className="border-transparent !bg-[#6594B1] p-5 sm:p-6 text-white shadow-sm"
+                        >
                             <div className="flex items-start gap-3.5">
                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20 text-sm font-bold text-white shadow-sm">
                                     {avatarInitials}

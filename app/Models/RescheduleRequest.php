@@ -40,4 +40,9 @@ class RescheduleRequest extends Model
     {
         return $this->belongsTo(MentoringSession::class, 'session_id');
     }
+
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requested_by');
+    }
 }
