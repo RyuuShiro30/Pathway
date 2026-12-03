@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MentoringSession;
 use App\Models\UserEnrollment;
 use App\Models\UserProgress;
+use App\Models\UnresolvedCaseInquiryRecipient;
 use Illuminate\Support\Facades\Auth; // Tambahkan ini untuk menghitung modul selesai
 use Inertia\Inertia;
 
@@ -74,6 +75,21 @@ class DashboardController extends Controller
             ->orderBy('schedule_time', 'desc')
             ->get();
 
+        // Permintaan klarifikasi admin yang ditujukan kepada mentee
+        $unresolvedCaseInquiries = UnresolvedCaseInquiryRecipient::query()
+            ->where('user_id', $user->id)
+            ->where('recipient_role', 'mentee')
+            ->whereHas('inquiry.unresolvedSessionCase', function ($query) {
+                $query->whereNull('resolved_at');
+            })
+            ->with([
+                'inquiry.unresolvedSessionCase.mentoringSession.mentor',
+                'inquiry.unresolvedSessionCase.mentoringSession',
+                'inquiry',
+            ])
+            ->orderByDesc('created_at')
+            ->get();
+
         // Kirim semua data ke halaman Dashboard.jsx
         return Inertia::render('Dashboard', [
             // Data Metrik Angka
@@ -86,6 +102,7 @@ class DashboardController extends Controller
             'lastBooking' => $lastBooking,
             'myCourses' => $myCourses,
             'completedSessions' => $completedSessions,
+            'unresolvedCaseInquiries' => $unresolvedCaseInquiries,
         ]);
     }
 }

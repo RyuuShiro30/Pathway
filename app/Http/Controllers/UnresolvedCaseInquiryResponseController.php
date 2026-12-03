@@ -16,7 +16,7 @@ class UnresolvedCaseInquiryResponseController extends Controller
     {
         abort_unless(
             $recipient->user_id === auth()->id() &&
-                $recipient->recipient_role === 'mentor',
+                in_array($recipient->recipient_role, ['mentor', 'mentee']),
             403
         );
 
@@ -30,10 +30,15 @@ class UnresolvedCaseInquiryResponseController extends Controller
 
         abort_if($case->resolved_at !== null, 403);
 
-        return Inertia::render('Mentor/UnresolvedInquiryResponse', [
+        $page = $recipient->recipient_role === 'mentee'
+            ? 'Student/UnresolvedInquiryResponse'
+            : 'Mentor/UnresolvedInquiryResponse';
+
+        return Inertia::render($page, [
             'recipient' => $recipient,
         ]);
     }
+
     public function store(Request $request, UnresolvedCaseInquiryRecipient $recipient)
     {
         // Pastikan permintaan klarifikasi ditujukan kepada user yang login
@@ -50,13 +55,6 @@ class UnresolvedCaseInquiryResponseController extends Controller
         if ($case->resolved_at !== null || $case->decision !== null) {
             throw ValidationException::withMessages([
                 'response' => 'Kasus ini telah ditutup.',
-            ]);
-        }
-
-        // Respons hanya dapat dikirim sebelum batas waktu
-        if (now()->greaterThan($inquiry->deadline_at)) {
-            throw ValidationException::withMessages([
-                'response' => 'Batas waktu pengiriman respons telah berakhir.',
             ]);
         }
 
@@ -123,13 +121,6 @@ class UnresolvedCaseInquiryResponseController extends Controller
                 $lockedRecipient = UnresolvedCaseInquiryRecipient::whereKey(
                     $recipient->id
                 )->lockForUpdate()->firstOrFail();
-
-                // Periksa ulang deadline sebelum menyimpan respons
-                if (now()->greaterThan($recipient->inquiry->deadline_at)) {
-                    throw ValidationException::withMessages([
-                        'response' => 'Batas waktu pengiriman respons telah berakhir.',
-                    ]);
-                }
 
                 // Periksa ulang status setelah record dikunci
                 if ($lockedRecipient->response_status === 'responded') {
