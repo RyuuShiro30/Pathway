@@ -36,6 +36,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\TransactionHistoryController;
 use App\Http\Controllers\UnresolvedCaseInquiryResponseController;
+use App\Models\Course;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -52,11 +53,17 @@ Route::get('/auth/google', [GoogleController::class, 'redirect'])
 Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
 
 Route::get('/', function () {
+    $courses = Course::where('is_published', true)
+        ->withCount('courseMaterials')
+        ->latest()
+        ->get();
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'courses' => $courses,
     ]);
 });
 
@@ -457,7 +464,7 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('recipient')
         ->name('unresolved-case-inquiries.respond');
 
-    //klarifikasi 
+    //klarifikasi
     Route::get(
         '/unresolved-case-inquiries/{recipient}',
         [UnresolvedCaseInquiryResponseController::class, 'show']

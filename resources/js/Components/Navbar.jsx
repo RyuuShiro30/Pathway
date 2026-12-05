@@ -3,11 +3,11 @@ import { usePage, Link } from "@inertiajs/react";
 import NotificationBell from "./NotificationBell";
 
 const MENU = [
-    { key: "dashboard", label: "Dashboard", href: "/dashboard" },
-    { key: "courses", label: "Course", href: "/courses" },
+    { key: "dashboard", label: "Beranda", href: "/dashboard" },
+    { key: "courses", label: "Kelas", href: "/courses" },
     { key: "jadwal", label: "Jadwal Saya", href: "/bookings" },
     { key: "mentor", label: "Mentor", href: "/mentors" },
-    { key: "sharing", label: "Sharing Journey", href: "/journeys" },
+    { key: "sharing", label: "Cerita Belajar", href: "/journeys" },
     { key: "jadi-mentor", label: "Jadi Mentor", href: "/mentor/become" },
 ];
 
@@ -20,7 +20,6 @@ export default function Navbar({ active }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const dropdownRef = useRef(null);
 
-    // Tutup menu mobile otomatis saat berpindah halaman
     useEffect(() => {
         setMobileMenuOpen(false);
     }, [url]);
@@ -73,10 +72,10 @@ export default function Navbar({ active }) {
 
     const portalLabel =
         user?.role === "mentor"
-            ? "Mentor Portal"
+            ? "Portal Mentor"
             : user?.role === "admin"
-              ? "Admin Portal"
-              : "Student Portal";
+              ? "Portal Admin"
+              : "Portal Siswa";
 
     return (
         <nav className="relative z-40 bg-[#6594B1] shadow-md">
@@ -88,7 +87,7 @@ export default function Navbar({ active }) {
                 >
                     <img
                         src="/images/pathwayIcon.png"
-                        alt="Pathway Logo"
+                        alt="Logo Pathway"
                         className="h-10 w-auto sm:h-11"
                     />
 
@@ -120,7 +119,7 @@ export default function Navbar({ active }) {
                     })}
                 </div>
 
-                {/* Pencarian, notifikasi, profil, dan tombol hamburger */}
+                {/* Pencarian, notifikasi, profil, dan tombol menu seluler */}
                 <div className="flex shrink-0 items-center space-x-2 sm:space-x-3">
                     <div className="relative hidden md:block">
                         <input
@@ -189,18 +188,18 @@ export default function Navbar({ active }) {
                                     as="button"
                                     className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50"
                                 >
-                                    Keluar (Logout)
+                                    Keluar
                                 </Link>
                             </div>
                         )}
                     </div>
 
-                    {/* Tombol Hamburger (muncul saat layar < 1024px / saat di-zoom) */}
+                    {/* Tombol Menu Seluler (muncul saat layar < 1024px / saat di-zoom) */}
                     <button
                         type="button"
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                         aria-expanded={mobileMenuOpen}
-                        aria-label="Toggle menu navigasi"
+                        aria-label="Buka atau tutup menu navigasi"
                         className="inline-flex items-center justify-center rounded-lg p-2 text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40 lg:hidden"
                     >
                         {mobileMenuOpen ? (
@@ -236,7 +235,7 @@ export default function Navbar({ active }) {
                 </div>
             </div>
 
-            {/* Panel Menu Mobile / Zoom */}
+            {/* Panel Menu Seluler / Zoom */}
             {mobileMenuOpen && (
                 <div className="border-t border-white/15 bg-[#5885A1] px-4 py-4 shadow-lg sm:px-6 lg:hidden">
                     {/* Kolom pencarian untuk layar < 768px */}
@@ -248,7 +247,7 @@ export default function Navbar({ active }) {
                         />
                     </div>
 
-                    {/* Daftar link menu */}
+                    {/* Daftar tautan menu */}
                     <div className="flex flex-col space-y-1.5">
                         {menuItems.map((item) => {
                             const isActive =
