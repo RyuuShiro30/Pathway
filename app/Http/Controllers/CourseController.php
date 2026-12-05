@@ -13,8 +13,11 @@ class CourseController extends Controller
 {
     public function index()
     {
-        // Hanya tampilkan course yang berstatus Published
-        $courses = Course::where('is_published', true)->latest()->get();
+        // Hanya tampilkan course yang berstatus Published beserta jumlah modul aslinya
+        $courses = Course::where('is_published', true)
+            ->withCount('courseMaterials')
+            ->latest()
+            ->get();
 
         return Inertia::render('Course/Courses', [
             'courses' => $courses,

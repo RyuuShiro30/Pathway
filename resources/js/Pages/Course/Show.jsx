@@ -12,7 +12,6 @@ function MaterialContent({ content }) {
         );
     }
 
-    // Ubah literal "\n" dari seeder PHP (kutip tunggal) menjadi baris baru asli
     const normalizedContent = content.replace(/\\n/g, '\n');
 
     const handleCopy = (text, idx) => {
@@ -30,7 +29,6 @@ function MaterialContent({ content }) {
             .replace(/&#039;/g, "'");
     };
 
-    // Jika konten berasal dari HTML (course lama/seeder)
     const isHtml = /<\/?[a-z][\s\S]*>/i.test(normalizedContent);
     if (isHtml) {
         const parts = normalizedContent.split(/(<pre[\s\S]*?<\/pre>)/gi);
@@ -143,9 +141,8 @@ function MaterialContent({ content }) {
 export default function Show({ course, materials = [], dbProgress }) {
     const [modules, setModules] = useState(materials);
 
-    // Set default awal menggunakan modul pertama yang belum selesai
     const [activeModuleId, setActiveModuleId] = useState(() => {
-        const uncompleted = materials.find(m => !m.is_completed);
+        const uncompleted = materials.find((m) => !m.is_completed);
         return uncompleted ? uncompleted.id : (materials[0]?.id || null);
     });
 
@@ -153,28 +150,30 @@ export default function Show({ course, materials = [], dbProgress }) {
         if (materials && materials.length > 0) {
             setModules(materials);
 
-            const currentActive = materials.find(m => m.id === activeModuleId);
+            const currentActive = materials.find((m) => m.id === activeModuleId);
             if (!activeModuleId || (currentActive && currentActive.is_completed)) {
-                const uncompleted = materials.find(m => !m.is_completed);
+                const uncompleted = materials.find((m) => !m.is_completed);
                 if (uncompleted) {
                     setActiveModuleId(uncompleted.id);
-                } else {
+                } else if (!activeModuleId) {
                     setActiveModuleId(materials[0]?.id);
                 }
             }
         }
     }, [materials]);
 
-    // Kalkulasi
     const activeIndex = modules.findIndex((m) => m.id === activeModuleId);
     const activeModule = modules[activeIndex] || modules[0];
     const isFirst = activeIndex <= 0;
     const isLast = activeIndex === modules.length - 1;
 
-    // Menghitung persentase dari database atau dari state lokal
     const completedCount = modules.filter((m) => m.is_completed).length;
     const calculatedPercentage = modules.length > 0 ? Math.round((completedCount / modules.length) * 100) : 0;
     const progressPercentage = dbProgress !== undefined ? Math.round(dbProgress) : calculatedPercentage;
+
+    const isAllCompleted =
+        modules.length > 0 &&
+        (modules.every((m) => Boolean(m.is_completed)) || progressPercentage >= 100);
 
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -184,7 +183,6 @@ export default function Show({ course, materials = [], dbProgress }) {
         if (!isFirst) setActiveModuleId(modules[activeIndex - 1].id);
     };
 
-    // FUNGSI UTAMA: Mengirim status ke database via router.post
     const handleCompleteAndNext = () => {
         if (!activeModule) return;
 
@@ -196,9 +194,9 @@ export default function Show({ course, materials = [], dbProgress }) {
                 }
             },
             onError: (errors) => {
-                console.error("Gagal menyimpan progress:", errors);
-                alert("Gagal menyimpan progres, pastikan kamu terkoneksi ke internet.");
-            }
+                console.error('Gagal menyimpan progress:', errors);
+                alert('Gagal menyimpan progres, pastikan kamu terkoneksi ke internet.');
+            },
         });
     };
 
@@ -220,7 +218,7 @@ export default function Show({ course, materials = [], dbProgress }) {
             <header className="fixed top-0 inset-x-0 h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 z-50 flex items-center px-6 md:px-12">
                 <div className="flex-1">
                     <Link href={`/courses/${course.slug}`} className="group inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">
-                        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 group-hover:bg-slate-200 transition-colors">
+                        <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-200 transition-colors">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
@@ -234,7 +232,7 @@ export default function Show({ course, materials = [], dbProgress }) {
                     </h2>
                 </div>
                 <div className="flex-1 flex justify-end items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs uppercase">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs uppercase">
                         {course?.instructor?.charAt(0) || 'A'}
                     </div>
                 </div>
@@ -242,11 +240,8 @@ export default function Show({ course, materials = [], dbProgress }) {
 
             {/* MAIN LAYOUT */}
             <main className="pt-32 px-6 lg:px-12 max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
-
                 {/* KOLOM KIRI: SIDEBAR INFORMASI & TIMELINE */}
                 <div className="lg:col-span-4 space-y-8">
-
-                    {/* Widget Progress Belajar */}
                     <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
                         <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-6">Progres Belajar</h3>
                         <div className="flex items-baseline gap-3 mb-4">
@@ -261,7 +256,6 @@ export default function Show({ course, materials = [], dbProgress }) {
                         </div>
                     </div>
 
-                    {/* Widget Daftar Materi (Timeline Style) */}
                     <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 sticky top-32">
                         <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-8">Peta Modul</h3>
                         <div className="ml-1">
@@ -310,10 +304,9 @@ export default function Show({ course, materials = [], dbProgress }) {
 
                 {/* KOLOM KANAN: AREA MEMBACA KONTEN */}
                 <div className="lg:col-span-8 flex flex-col gap-8">
-                    <article className="bg-white rounded-[2rem] p-8 md:p-16 shadow-sm border border-slate-200">
-                        {/* Label & Title */}
+                    <article className="bg-white rounded-3xl p-8 md:p-16 shadow-sm border border-slate-200">
                         <div className="mb-10">
-                            <span className="inline-block py-1 px-3 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold tracking-wider uppercase mb-4">
+                            <span className="inline-block py-1 px-3 rounded-lg bg-emerald-50 text-emerald-600 text-xs font-bold tracking-wider uppercase mb-4">
                                 {activeModule?.section_name || `Modul ${activeIndex + 1} dari ${modules.length}`}
                             </span>
                             <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight">
@@ -321,7 +314,6 @@ export default function Show({ course, materials = [], dbProgress }) {
                             </h1>
                         </div>
 
-                        {/* Video Embed YouTube */}
                         {activeModule?.content_url && (
                             <div className="mb-12 rounded-2xl overflow-hidden shadow-md border border-slate-200 aspect-video bg-slate-900">
                                 <iframe
@@ -335,35 +327,41 @@ export default function Show({ course, materials = [], dbProgress }) {
                             </div>
                         )}
 
-                        {/* Isi Materi Teks */}
                         <MaterialContent content={activeModule?.content_body} />
                     </article>
 
-                    {/* Navigasi Bawah */}
-                    <div className="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-full shadow-sm border border-slate-200 gap-4">
+                    {/* NAVIGASI BAWAH (TOMBOL KOTAK & TOMBOL LANJUT HILANG SAAT SEMUA SELESAI) */}
+                    <div className="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200 gap-4">
                         <button
+                            type="button"
                             onClick={handlePrevious}
                             disabled={isFirst}
-                            className={`flex items-center justify-center gap-3 px-8 py-4 rounded-full font-medium transition-all w-full sm:w-auto
-                                ${isFirst ? 'opacity-40 cursor-not-allowed bg-transparent' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}
+                            className={`flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border font-semibold text-sm transition-all w-full sm:w-auto
+                                ${isFirst
+                                    ? 'border-slate-100 text-slate-400 opacity-50 cursor-not-allowed bg-slate-50'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 cursor-pointer'}
                             `}
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.2">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                             Materi Sebelumnya
                         </button>
-                        <button
-                            onClick={handleCompleteAndNext}
-                            className="flex items-center justify-center gap-3 px-8 py-4 bg-emerald-500 text-white rounded-full font-semibold hover:bg-emerald-600 hover:shadow-lg hover:shadow-emerald-500/30 transition-all w-full sm:w-auto"
-                        >
-                            {isLast ? 'Selesaikan Kelas' : 'Selesai & Lanjut'}
-                            {!isLast && (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                            )}
-                        </button>
+
+                        {!isAllCompleted && (
+                            <button
+                                type="button"
+                                onClick={handleCompleteAndNext}
+                                className="flex items-center justify-center gap-2.5 px-7 py-3.5 bg-emerald-500 text-white rounded-xl font-semibold text-sm hover:bg-emerald-600 hover:shadow-lg hover:shadow-emerald-500/25 transition-all w-full sm:w-auto cursor-pointer"
+                            >
+                                {isLast ? 'Selesaikan Kelas' : 'Selesai & Lanjut'}
+                                {!isLast && (
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                )}
+                            </button>
+                        )}
                     </div>
                 </div>
             </main>
