@@ -13,7 +13,7 @@ const safeRoute = (name, fallback, params = {}) => {
     return fallback;
 };
 
-// Komponen animasi muncul saat di-scroll (ringan, memakai IntersectionObserver bawaan browser)
+// Komponen animasi muncul saat di-scroll
 function Reveal({ children, delay = 0, className = '' }) {
     const ref = useRef(null);
     const [visible, setVisible] = useState(false);
@@ -40,65 +40,30 @@ function Reveal({ children, delay = 0, className = '' }) {
         <div
             ref={ref}
             style={{ transitionDelay: `${delay}ms` }}
-            className={`transition-all duration-700 ease-out will-change-transform ${
-                visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-            } ${className}`}
+            className={`transition-all duration-700 ease-out will-change-transform ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+                } ${className}`}
         >
             {children}
         </div>
     );
 }
 
-const COURSE_ITEMS = [
-    {
-        id: 1,
-        category: 'Web Development',
-        level: 'Menengah',
-        modules: '14 Modul',
-        duration: '6 Jam',
-        title: 'Full-Stack Web dengan Laravel, Inertia.js & React',
-        desc: 'Bangun aplikasi web modern dari perancangan database relasional, autentikasi, hingga deployment.',
-        price: 'Gratis',
-        accent: 'from-[#6594B1] to-[#4A7692]',
-        tag: 'Populer',
-    },
-    {
-        id: 2,
-        category: 'Web Development',
-        level: 'Pemula',
-        modules: '10 Modul',
-        duration: '4 Jam',
-        title: 'Fundamental Backend & REST API dengan Laravel',
-        desc: 'Pahami arsitektur MVC, validasi request, Eloquent ORM, dan pembuatan API terstruktur.',
-        price: 'Gratis',
-        accent: 'from-[#56839F] to-[#3B627A]',
-        tag: 'Dasar Wajib',
-    },
-    {
-        id: 3,
-        category: 'Mobile & UI/UX',
-        level: 'Pemula',
-        modules: '12 Modul',
-        duration: '5 Jam',
-        title: 'UI/UX Design System & Prototyping Aplikasi Modern',
-        desc: 'Rancang antarmuka yang bersih, responsif, dan ramah pengguna menggunakan prinsip desain modern.',
-        price: 'Gratis',
-        accent: 'from-[#78A55A] to-[#5C8442]',
-        tag: 'Praktis',
-    },
-    {
-        id: 4,
-        category: 'Data & AI',
-        level: 'Menengah',
-        modules: '11 Modul',
-        duration: '5.5 Jam',
-        title: 'Python Data Processing & Analisis Sentimen NLP',
-        desc: 'Olah dataset nyata dari tahap preprocessing, ekstraksi fitur, hingga evaluasi model machine learning.',
-        price: 'Gratis',
-        accent: 'from-[#6594B1] to-[#5C6F2B]',
-        tag: 'Studi Kasus',
-    },
+const CARD_ACCENTS = [
+    'from-[#6594B1] to-[#4A7692]',
+    'from-[#56839F] to-[#3B627A]',
+    'from-[#78A55A] to-[#5C8442]',
+    'from-[#6594B1] to-[#5C6F2B]',
 ];
+
+const formatCoursePrice = (price) => {
+    if (price === null || price === undefined || price === '' || Number(price) === 0) {
+        return 'Gratis';
+    }
+    if (!Number.isNaN(Number(price))) {
+        return `Rp ${Number(price).toLocaleString('id-ID')}`;
+    }
+    return price;
+};
 
 const HERO_MODULES = [
     { title: '1. Fundamental Arsitektur & Setup', status: 'Selesai', progress: 45 },
@@ -106,19 +71,23 @@ const HERO_MODULES = [
     { title: '3. Deployment & Pengujian Kualitas', status: 'Sedang Dipelajari', progress: 100 },
 ];
 
-export default function Welcome({ auth }) {
+export default function Welcome({ auth, courses = [] }) {
     const [searchQuery, setSearchQuery] = useState('');
     const [activeCategory, setActiveCategory] = useState('Semua');
     const [activeRoleTab, setActiveRoleTab] = useState('mentee');
     const [activeHeroModule, setActiveHeroModule] = useState(1);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const categories = ['Semua', 'Web Development', 'Mobile & UI/UX', 'Data & AI'];
+    // Ambil daftar kategori unik langsung dari data course di database
+    const categories = [
+        'Semua',
+        ...new Set(courses.map((item) => item.category).filter(Boolean)),
+    ];
 
     const filteredCourses =
         activeCategory === 'Semua'
-            ? COURSE_ITEMS
-            : COURSE_ITEMS.filter((item) => item.category === activeCategory);
+            ? courses
+            : courses.filter((item) => item.category === activeCategory);
 
     const handleSearchSubmit = (e) => {
         e.preventDefault();
@@ -206,12 +175,6 @@ export default function Welcome({ auth }) {
                             <a href="#cara-kerja" className="transition-colors hover:text-[#6594B1]">
                                 Alur Mentoring
                             </a>
-                            <Link
-                                href={safeRoute('mentors.index', '/mentors')}
-                                className="transition-colors hover:text-[#6594B1]"
-                            >
-                                Cari Mentor
-                            </Link>
                         </nav>
                     </div>
 
@@ -319,7 +282,6 @@ export default function Welcome({ auth }) {
 
             {/* ================= HERO SECTION (ZERO BUFFERING & SIGNATURE) ================= */}
             <section className="bg-pathway-grid relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
-                {/* Dekorasi Cahaya Halus */}
                 <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#6594B1]/15 blur-3xl" />
                 <div className="pointer-events-none absolute top-28 -right-20 h-80 w-80 rounded-full bg-[#91D06C]/20 blur-3xl" />
 
@@ -367,7 +329,7 @@ export default function Welcome({ auth }) {
                                 </svg>
                                 <input
                                     type="text"
-                                    placeholder="Cari kelas Laravel, React, UI/UX..."
+                                    placeholder="Cari kelas PostgreSQL, Python, Laravel..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full border-none bg-transparent p-0 text-sm text-slate-800 placeholder:text-slate-400 focus:ring-0"
@@ -381,10 +343,13 @@ export default function Welcome({ auth }) {
                             </button>
                         </form>
 
-                        {/* Quick Tags */}
+                        {/* Quick Tags (Diambil dari judul course di DB jika tersedia) */}
                         <div className="animate-hero-delay-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                             <span className="font-medium text-slate-600">Topik Populer:</span>
-                            {['Laravel & API', 'React Inertia', 'UI/UX Design', 'Python NLP'].map((topic) => (
+                            {(courses.length > 0
+                                ? courses.slice(0, 4).map((c) => c.title)
+                                : ['PostgreSQL', 'Python Dasar', 'Laravel & API', 'UI/UX Design']
+                            ).map((topic) => (
                                 <button
                                     key={topic}
                                     type="button"
@@ -397,9 +362,8 @@ export default function Welcome({ auth }) {
                         </div>
                     </div>
 
-                    {/* Kolom Kanan: Interactive Pathway Ecosystem Preview (0ms Load, Tanpa Gambar Berat) */}
+                    {/* Kolom Kanan: Interactive Pathway Ecosystem Preview */}
                     <div className="relative lg:col-span-6">
-                        {/* Kartu Mengambang Kanan Atas: Status Sesi Mentoring */}
                         <div className="animate-float-slow relative z-20 ml-auto mb-4 w-fit max-w-xs rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-lg shadow-slate-200/60 backdrop-blur-sm sm:mb-0 sm:translate-y-4">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF5E1] text-[#5C6F2B]">
@@ -421,7 +385,6 @@ export default function Welcome({ auth }) {
                             </div>
                         </div>
 
-                        {/* Kartu Utama: Simulasi Course Roadmap Interaktif */}
                         <div className="relative z-10 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xl shadow-slate-300/40 sm:p-7">
                             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                                 <div>
@@ -437,7 +400,6 @@ export default function Welcome({ auth }) {
                                 </div>
                             </div>
 
-                            {/* Progress Bar Animasi */}
                             <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                                 <div
                                     style={{ width: `${currentProgress}%` }}
@@ -445,7 +407,6 @@ export default function Welcome({ auth }) {
                                 />
                             </div>
 
-                            {/* Daftar Modul yang Bisa Diklik Pengunjung */}
                             <div className="mt-5 space-y-2.5">
                                 {HERO_MODULES.map((mod, idx) => {
                                     const isSelected = activeHeroModule === idx;
@@ -454,19 +415,17 @@ export default function Welcome({ auth }) {
                                             key={mod.title}
                                             type="button"
                                             onClick={() => setActiveHeroModule(idx)}
-                                            className={`flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition-all ${
-                                                isSelected
-                                                    ? 'border-[#6594B1] bg-[#F3F8FB] shadow-sm'
-                                                    : 'border-slate-100 bg-slate-50/70 hover:border-slate-200 hover:bg-white'
-                                            }`}
+                                            className={`flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition-all ${isSelected
+                                                ? 'border-[#6594B1] bg-[#F3F8FB] shadow-sm'
+                                                : 'border-slate-100 bg-slate-50/70 hover:border-slate-200 hover:bg-white'
+                                                }`}
                                         >
                                             <div className="flex items-center gap-3">
                                                 <span
-                                                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                                                        isSelected
-                                                            ? 'bg-[#6594B1] text-white'
-                                                            : 'bg-white text-slate-600 shadow-xs'
-                                                    }`}
+                                                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${isSelected
+                                                        ? 'bg-[#6594B1] text-white'
+                                                        : 'bg-white text-slate-600 shadow-xs'
+                                                        }`}
                                                 >
                                                     {idx + 1}
                                                 </span>
@@ -475,11 +434,10 @@ export default function Welcome({ auth }) {
                                                 </span>
                                             </div>
                                             <span
-                                                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                                                    mod.status === 'Selesai'
-                                                        ? 'bg-[#EAF5E1] text-[#5C6F2B]'
-                                                        : 'bg-[#E6EFF4] text-[#4A7692]'
-                                                }`}
+                                                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${mod.status === 'Selesai'
+                                                    ? 'bg-[#EAF5E1] text-[#5C6F2B]'
+                                                    : 'bg-[#E6EFF4] text-[#4A7692]'
+                                                    }`}
                                             >
                                                 {mod.status}
                                             </span>
@@ -493,7 +451,6 @@ export default function Welcome({ auth }) {
                             </p>
                         </div>
 
-                        {/* Kartu Mengambang Kiri Bawah: Sharing Journey & Community */}
                         <div className="animate-float-reverse relative z-20 mt-4 w-fit max-w-xs rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-lg shadow-slate-200/60 backdrop-blur-sm sm:-mt-5 sm:ml-4">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6EFF4] text-[#6594B1]">
@@ -621,7 +578,7 @@ export default function Welcome({ auth }) {
                 </div>
             </section>
 
-            {/* ================= EKSPLOR COURSE ROADMAP (INTERAKTIF) ================= */}
+            {/* ================= EKSPLOR COURSE ROADMAP (DINAMIS DARI DATABASE) ================= */}
             <section id="eksplor-course" className="py-20 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8">
                     <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
@@ -637,93 +594,118 @@ export default function Welcome({ auth }) {
                             </p>
                         </div>
 
-                        {/* Filter Tabs Aktif */}
-                        <div className="flex flex-wrap gap-2">
-                            {categories.map((cat) => {
-                                const active = activeCategory === cat;
-                                return (
-                                    <button
-                                        key={cat}
-                                        type="button"
-                                        onClick={() => setActiveCategory(cat)}
-                                        className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
-                                            active
+                        {/* Filter Tabs Aktif (Jika ada lebih dari 1 kategori di DB) */}
+                        {categories.length > 1 && (
+                            <div className="flex flex-wrap gap-2">
+                                {categories.map((cat) => {
+                                    const active = activeCategory === cat;
+                                    return (
+                                        <button
+                                            key={cat}
+                                            type="button"
+                                            onClick={() => setActiveCategory(cat)}
+                                            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${active
                                                 ? 'bg-[#6594B1] text-white shadow-sm shadow-[#6594B1]/30'
                                                 : 'border border-slate-200 bg-white text-slate-600 hover:border-[#6594B1]/50 hover:text-[#6594B1]'
-                                        }`}
+                                                }`}
+                                        >
+                                            {cat}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </Reveal>
+
+                    {/* Grid Kartu Course dari Database */}
+                    {filteredCourses.length > 0 ? (
+                        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            {filteredCourses.map((course, idx) => {
+                                const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
+                                const totalModules =
+                                    course.course_materials_count ??
+                                    course.materials_count ??
+                                    course.modules_count ??
+                                    (Array.isArray(course.course_materials)
+                                        ? course.course_materials.length
+                                        : null);
+
+                                return (
+                                    <Reveal
+                                        key={course.id}
+                                        delay={idx * 80}
+                                        className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#6594B1]/40 hover:shadow-xl hover:shadow-slate-200/60"
                                     >
-                                        {cat}
-                                    </button>
+                                        {/* Banner Header Kartu Tanpa Gambar Berat */}
+                                        <div className={`relative h-36 bg-gradient-to-br ${accent} p-5 text-white`}>
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="truncate rounded-lg bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs">
+                                                    {course.category || 'Roadmap'}
+                                                </span>
+                                                <span className="shrink-0 rounded-full bg-[#91D06C] px-2.5 py-0.5 text-[11px] font-bold capitalize text-slate-900">
+                                                    {course.level || 'Semua Level'}
+                                                </span>
+                                            </div>
+                                            <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-white/95">
+                                                {totalModules !== null && (
+                                                    <span>{totalModules} Modul</span>
+                                                )}
+                                                {totalModules !== null && course.duration && <span>•</span>}
+                                                {course.duration && <span>{course.duration}</span>}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex flex-1 flex-col justify-between p-5">
+                                            <div>
+                                                <h3 className="font-heading line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#6594B1]">
+                                                    {course.title}
+                                                </h3>
+                                                <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                                                    {course.description ||
+                                                        'Pelajari materi terstruktur langkah demi langkah sesuai roadmap.'}
+                                                </p>
+                                            </div>
+
+                                            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                                                <span className="rounded-lg bg-[#EAF5E1] px-2.5 py-1 text-xs font-bold text-[#5C6F2B]">
+                                                    {formatCoursePrice(course.price)}
+                                                </span>
+                                                <Link
+                                                    href={
+                                                        course.slug
+                                                            ? `/courses/${course.slug}`
+                                                            : safeRoute('courses.index', '/courses')
+                                                    }
+                                                    className="inline-flex items-center gap-1 text-xs font-bold text-[#6594B1] transition-transform group-hover:translate-x-1"
+                                                >
+                                                    Pelajari
+                                                    <svg
+                                                        className="h-4 w-4"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        stroke="currentColor"
+                                                        strokeWidth={2}
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M9 5l7 7-7 7"
+                                                        />
+                                                    </svg>
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    </Reveal>
                                 );
                             })}
                         </div>
-                    </Reveal>
-
-                    {/* Grid Kartu Course */}
-                    <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {filteredCourses.map((course, idx) => (
-                            <Reveal
-                                key={course.id}
-                                delay={idx * 80}
-                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#6594B1]/40 hover:shadow-xl hover:shadow-slate-200/60"
-                            >
-                                {/* Banner Header Kartu Tanpa Gambar Berat */}
-                                <div className={`relative h-36 bg-gradient-to-br ${course.accent} p-5 text-white`}>
-                                    <div className="flex items-center justify-between">
-                                        <span className="rounded-lg bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs">
-                                            {course.category}
-                                        </span>
-                                        <span className="rounded-full bg-[#91D06C] px-2.5 py-0.5 text-[11px] font-bold text-slate-900">
-                                            {course.tag}
-                                        </span>
-                                    </div>
-                                    <div className="mt-6 flex items-center gap-3 text-xs text-white/90">
-                                        <span>{course.level}</span>
-                                        <span>•</span>
-                                        <span>{course.modules}</span>
-                                        <span>•</span>
-                                        <span>{course.duration}</span>
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-1 flex-col justify-between p-5">
-                                    <div>
-                                        <h3 className="font-heading text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#6594B1]">
-                                            {course.title}
-                                        </h3>
-                                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                                            {course.desc}
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                                        <span className="rounded-lg bg-[#EAF5E1] px-2.5 py-1 text-xs font-bold text-[#5C6F2B]">
-                                            {course.price}
-                                        </span>
-                                        <Link
-                                            href={
-                                                auth?.user
-                                                    ? safeRoute('courses.index', '/courses')
-                                                    : safeRoute('register', '/register')
-                                            }
-                                            className="inline-flex items-center gap-1 text-xs font-bold text-[#6594B1] transition-transform group-hover:translate-x-1"
-                                        >
-                                            Pelajari
-                                            <svg
-                                                className="h-4 w-4"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                                strokeWidth={2}
-                                            >
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                            </svg>
-                                        </Link>
-                                    </div>
-                                </div>
-                            </Reveal>
-                        ))}
-                    </div>
+                    ) : (
+                        <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+                            <p className="text-sm font-medium text-slate-600">
+                                Belum ada course yang diterbitkan saat ini.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </section>
 
@@ -738,27 +720,24 @@ export default function Welcome({ auth }) {
                             Bagaimana Pathway Bekerja?
                         </h2>
 
-                        {/* Switch Toggle Mentee / Mentor */}
                         <div className="mt-6 inline-flex rounded-2xl border border-slate-200 bg-[#F8FAFC] p-1.5">
                             <button
                                 type="button"
                                 onClick={() => setActiveRoleTab('mentee')}
-                                className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-all sm:text-sm ${
-                                    activeRoleTab === 'mentee'
-                                        ? 'bg-[#6594B1] text-white shadow-sm'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                }`}
+                                className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-all sm:text-sm ${activeRoleTab === 'mentee'
+                                    ? 'bg-[#6594B1] text-white shadow-sm'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                    }`}
                             >
                                 Sebagai Mentee (Siswa)
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setActiveRoleTab('mentor')}
-                                className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-all sm:text-sm ${
-                                    activeRoleTab === 'mentor'
-                                        ? 'bg-[#6594B1] text-white shadow-sm'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                }`}
+                                className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-all sm:text-sm ${activeRoleTab === 'mentor'
+                                    ? 'bg-[#6594B1] text-white shadow-sm'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                    }`}
                             >
                                 Sebagai Mentor
                             </button>
@@ -768,49 +747,49 @@ export default function Welcome({ auth }) {
                     <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-4">
                         {(activeRoleTab === 'mentee'
                             ? [
-                                  {
-                                      step: '01',
-                                      title: 'Pilih Roadmap & Mentor',
-                                      desc: 'Pelajari modul gratis secara mandiri atau saring mentor sesuai keahlian yang dibutuhkan.',
-                                  },
-                                  {
-                                      step: '02',
-                                      title: 'Booking Jadwal Sesi',
-                                      desc: 'Pilih slot waktu yang tersedia (sesi gratis atau berbayar dengan DP 50% yang transparan).',
-                                  },
-                                  {
-                                      step: '03',
-                                      title: 'Diskusi via Discord',
-                                      desc: 'Setelah mentor mengonfirmasi pesanan, tautan ruang bimbingan Discord otomatis terbuka.',
-                                  },
-                                  {
-                                      step: '04',
-                                      title: 'Selesai & Beri Ulasan',
-                                      desc: 'Konfirmasi sesi selesai, berikan rating untuk mentor, dan bagikan progresmu di Sharing Journey.',
-                                  },
-                              ]
+                                {
+                                    step: '01',
+                                    title: 'Pilih Roadmap & Mentor',
+                                    desc: 'Pelajari modul gratis secara mandiri atau saring mentor sesuai keahlian yang dibutuhkan.',
+                                },
+                                {
+                                    step: '02',
+                                    title: 'Booking Jadwal Sesi',
+                                    desc: 'Pilih slot waktu yang tersedia (sesi gratis atau berbayar dengan DP 50% yang transparan).',
+                                },
+                                {
+                                    step: '03',
+                                    title: 'Diskusi via Discord',
+                                    desc: 'Setelah mentor mengonfirmasi pesanan, tautan ruang bimbingan Discord otomatis terbuka.',
+                                },
+                                {
+                                    step: '04',
+                                    title: 'Selesai & Beri Ulasan',
+                                    desc: 'Konfirmasi sesi selesai, berikan rating untuk mentor, dan bagikan progresmu di Sharing Journey.',
+                                },
+                            ]
                             : [
-                                  {
-                                      step: '01',
-                                      title: 'Lengkapi Profil & Portofolio',
-                                      desc: 'Tampilkan bidang keahlian, bio profesional, dan tautan karya untuk membangun kepercayaan mentee.',
-                                  },
-                                  {
-                                      step: '02',
-                                      title: 'Atur Slot Ketersediaan',
-                                      desc: 'Tentukan hari, jam, dan tarif sesi. Sistem otomatis mencegah jadwal yang saling bertabrakan.',
-                                  },
-                                  {
-                                      step: '03',
-                                      title: 'Konfirmasi & Bimbing',
-                                      desc: 'Tinjau permintaan booking mentee, terima pesanan, dan laksanakan sesi bimbingan di Discord.',
-                                  },
-                                  {
-                                      step: '04',
-                                      title: 'Kumpulkan Poin & Rewards',
-                                      desc: 'Tandai sesi selesai, dapatkan ulasan positif, raih lencana, dan tukarkan poin dengan merchandise.',
-                                  },
-                              ]
+                                {
+                                    step: '01',
+                                    title: 'Lengkapi Profil & Portofolio',
+                                    desc: 'Tampilkan bidang keahlian, bio profesional, dan tautan karya untuk membangun kepercayaan mentee.',
+                                },
+                                {
+                                    step: '02',
+                                    title: 'Atur Slot Ketersediaan',
+                                    desc: 'Tentukan hari, jam, dan tarif sesi. Sistem otomatis mencegah jadwal yang saling bertabrakan.',
+                                },
+                                {
+                                    step: '03',
+                                    title: 'Konfirmasi & Bimbing',
+                                    desc: 'Tinjau permintaan booking mentee, terima pesanan, dan laksanakan sesi bimbingan di Discord.',
+                                },
+                                {
+                                    step: '04',
+                                    title: 'Kumpulkan Poin & Rewards',
+                                    desc: 'Tandai sesi selesai, dapatkan ulasan positif, raih lencana, dan tukarkan poin dengan merchandise.',
+                                },
+                            ]
                         ).map((item) => (
                             <div
                                 key={item.step}
