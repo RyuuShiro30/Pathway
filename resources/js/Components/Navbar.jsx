@@ -119,16 +119,8 @@ export default function Navbar({ active }) {
                     })}
                 </div>
 
-                {/* Pencarian, notifikasi, profil, dan tombol menu seluler */}
+                {/* Notifikasi, profil, dan tombol menu seluler */}
                 <div className="flex shrink-0 items-center space-x-2 sm:space-x-3">
-                    <div className="relative hidden md:block">
-                        <input
-                            type="text"
-                            placeholder="Cari mentor, topik..."
-                            className="w-52 rounded-md border border-white/20 bg-black/10 py-1.5 pl-4 pr-10 text-sm text-white placeholder-white/60 focus:border-[#95d56b] focus:outline-none focus:ring-1 focus:ring-[#95d56b] xl:w-64"
-                        />
-                    </div>
-
                     {/* Lonceng notifikasi */}
                     {user && <NotificationBell />}
 
@@ -238,15 +230,6 @@ export default function Navbar({ active }) {
             {/* Panel Menu Seluler / Zoom */}
             {mobileMenuOpen && (
                 <div className="border-t border-white/15 bg-[#5885A1] px-4 py-4 shadow-lg sm:px-6 lg:hidden">
-                    {/* Kolom pencarian untuk layar < 768px */}
-                    <div className="mb-3 md:hidden">
-                        <input
-                            type="text"
-                            placeholder="Cari mentor, topik..."
-                            className="w-full rounded-md border border-white/20 bg-black/10 px-4 py-2 text-sm text-white placeholder-white/60 focus:border-[#95d56b] focus:outline-none focus:ring-1 focus:ring-[#95d56b]"
-                        />
-                    </div>
-
                     {/* Daftar tautan menu */}
                     <div className="flex flex-col space-y-1.5">
                         {menuItems.map((item) => {
