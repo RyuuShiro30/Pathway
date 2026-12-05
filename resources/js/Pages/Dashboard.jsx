@@ -5,14 +5,14 @@ import Modal from "@/Components/Modal";
 
 export default function Dashboard() {
     const props = usePage().props || {};
+    const user = props.auth?.user;
 
-    const activeCourses = props.activeCourses || [];
     const lastBooking = props.lastBooking || null;
     const myCourses = props.myCourses || [];
     const completedSessions = props.completedSessions || [];
     const unresolvedCaseInquiries = props.unresolvedCaseInquiries || [];
 
-    // Tangkap data angka statistik dari Controller
+    // Statistik dari Controller
     const courseSelesaiCount = props.courseSelesaiCount || 0;
     const modulSelesaiCount = props.modulSelesaiCount || 0;
     const sesiSelesaiCount = props.sesiSelesaiCount || 0;
@@ -71,171 +71,233 @@ export default function Dashboard() {
 
     const [inquiryIndex, setInquiryIndex] = useState(0);
 
+    const stats = [
+        {
+            label: "Kelas Selesai",
+            value: courseSelesaiCount,
+            accent: "bg-[#E6EFF4] text-[#4A7692]",
+            icon: (
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+            ),
+        },
+        {
+            label: "Modul Selesai",
+            value: modulSelesaiCount,
+            accent: "bg-[#EAF5E1] text-[#5C6F2B]",
+            icon: (
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
+            ),
+        },
+        {
+            label: "Sesi Bimbingan Selesai",
+            value: sesiSelesaiCount,
+            accent: "bg-indigo-50 text-indigo-600",
+            icon: (
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+            ),
+        },
+    ];
+
     return (
-        <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
-            <Head title="Dashboard User - Pathway" />
+        <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 antialiased">
+            <Head title="Beranda - Pathway" />
 
             <Navbar active="dashboard" />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2 space-y-6">
-                        {/* Statistik */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                                <p className="text-xs text-slate-500 font-medium uppercase">
-                                    Course Selesai
-                                </p>
-                                <p className="text-2xl font-bold text-slate-900">
-                                    {courseSelesaiCount}
-                                </p>
-                            </div>
+            <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                {/* Header Sambutan */}
+                <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-7">
+                    <div>
+                        <span className="text-xs font-bold tracking-wider text-[#6594B1] uppercase">
+                            Ringkasan Aktivitas
+                        </span>
+                        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                            Halo, {user?.name ?? "Pembelajar"}
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-500">
+                            Pantau progres belajarmu, jadwal mentoring terdekat, dan riwayat bimbingan dalam satu tempat.
+                        </p>
+                    </div>
 
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                                <p className="text-xs text-slate-500 font-medium uppercase">
-                                    Modul Selesai
-                                </p>
-                                <p className="text-2xl font-bold text-slate-900">
-                                    {modulSelesaiCount}
-                                </p>
-                            </div>
+                    <div className="flex flex-wrap gap-2.5">
+                        <Link
+                            href="/courses"
+                            className="inline-flex items-center justify-center rounded-xl bg-[#6594B1] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-[#6594B1]/20 transition hover:bg-[#527E9A] sm:text-sm"
+                        >
+                            Eksplor Kelas
+                        </Link>
+                        <Link
+                            href="/mentors"
+                            className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#6594B1] hover:text-[#6594B1] sm:text-sm"
+                        >
+                            Cari Mentor
+                        </Link>
+                    </div>
+                </div>
 
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                                <p className="text-xs text-slate-500 font-medium uppercase">
-                                    Sesi Bimbingan Selesai
+                {/* Kartu Statistik */}
+                <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {stats.map((stat) => (
+                        <div
+                            key={stat.label}
+                            className="flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:border-[#6594B1]/40"
+                        >
+                            <div
+                                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${stat.accent}`}
+                            >
+                                <svg
+                                    className="h-6 w-6"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth={2}
+                                >
+                                    {stat.icon}
+                                </svg>
+                            </div>
+                            <div>
+                                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                                    {stat.label}
                                 </p>
-                                <p className="text-2xl font-bold text-slate-900">
-                                    {sesiSelesaiCount}
+                                <p className="mt-0.5 text-2xl font-extrabold text-slate-900">
+                                    {stat.value}
                                 </p>
                             </div>
                         </div>
+                    ))}
+                </div>
 
+                {/* Grid Utama 2 Kolom */}
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    {/* Kolom Kiri (8 kolom): Kelas Saya & Riwayat Mentoring */}
+                    <div className="space-y-8 lg:col-span-8">
                         {/* Kelas Saya */}
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                            <h2 className="text-lg font-bold text-slate-900 mb-4">
-                                Kelas Saya
-                            </h2>
+                        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7">
+                            <div className="mb-5 flex items-center justify-between">
+                                <div>
+                                    <h2 className="text-lg font-bold text-slate-900">
+                                        Kelas Saya
+                                    </h2>
+                                    <p className="mt-0.5 text-xs text-slate-500">
+                                        Lanjutkan pembelajaran dari modul terakhir yang kamu buka.
+                                    </p>
+                                </div>
+                                {myCourses.length > 0 && (
+                                    <Link
+                                        href="/courses"
+                                        className="text-xs font-semibold text-[#6594B1] hover:underline"
+                                    >
+                                        Lihat Semua →
+                                    </Link>
+                                )}
+                            </div>
 
                             {myCourses.length > 0 ? (
-                                myCourses.map((enrollment) => {
-                                    const isCompleted =
-                                        enrollment.status === "completed" ||
-                                        enrollment.progress_percentage === 100;
+                                <div className="space-y-3.5">
+                                    {myCourses.map((enrollment) => {
+                                        const progress = Math.round(
+                                            Number(enrollment.progress_percentage ?? 0),
+                                        );
+                                        const isCompleted =
+                                            enrollment.status === "completed" ||
+                                            progress >= 100;
 
-                                    return (
-                                        <div
-                                            key={enrollment.id}
-                                            className="flex flex-col md:flex-row justify-between items-start md:items-center p-4 border border-slate-100 rounded-lg hover:shadow-md transition mb-3"
-                                        >
-                                            <div className="mb-4 md:mb-0 w-full md:w-2/3">
-                                                <h3 className="font-semibold text-slate-800">
-                                                    {enrollment.course?.title}
-                                                </h3>
-
-                                                <p className="text-sm text-slate-500 mt-1">
-                                                    Progres Kelas
-                                                </p>
-
-                                                <div className="w-full bg-slate-200 rounded-full h-2 mt-3">
-                                                    <div
-                                                        className={`h-2 rounded-full ${
-                                                            isCompleted
-                                                                ? "bg-indigo-500"
-                                                                : "bg-emerald-500"
-                                                        }`}
-                                                        style={{
-                                                            width: `${enrollment.progress_percentage ?? 0}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <Link
-                                                href={`/courses/${enrollment.course?.slug || enrollment.course_id}`}
-                                                className="px-5 py-2 text-white text-sm font-semibold rounded-lg shadow transition whitespace-nowrap bg-[#6594B1] hover:bg-[#527993]"
+                                        return (
+                                            <div
+                                                key={enrollment.id}
+                                                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/80 bg-[#F8FAFC]/70 p-4 transition hover:border-[#6594B1]/50 hover:bg-white hover:shadow-sm sm:flex-row sm:items-center"
                                             >
-                                                {isCompleted
-                                                    ? "Pelajari Ulang"
-                                                    : "Lanjutkan"}
-                                            </Link>
-                                        </div>
-                                    );
-                                })
+                                                <div className="w-full sm:w-2/3">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <h3 className="font-bold text-slate-900">
+                                                            {enrollment.course?.title}
+                                                        </h3>
+                                                        <span
+                                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                                                isCompleted
+                                                                    ? "bg-[#EAF5E1] text-[#5C6F2B]"
+                                                                    : "bg-[#E6EFF4] text-[#4A7692]"
+                                                            }`}
+                                                        >
+                                                            {isCompleted
+                                                                ? "Selesai"
+                                                                : `${progress}% Selesai`}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                                                        <div
+                                                            className={`h-full rounded-full transition-all duration-500 ${
+                                                                isCompleted
+                                                                    ? "bg-[#78A55A]"
+                                                                    : "bg-gradient-to-r from-[#6594B1] to-[#91D06C]"
+                                                            }`}
+                                                            style={{
+                                                                width: `${progress}%`,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <Link
+                                                    href={`/courses/${enrollment.course?.slug || enrollment.course_id}`}
+                                                    className={`inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-xs font-semibold whitespace-nowrap transition sm:text-sm ${
+                                                        isCompleted
+                                                            ? "border border-slate-200 bg-white text-slate-700 hover:border-[#6594B1] hover:text-[#6594B1]"
+                                                            : "bg-[#6594B1] text-white shadow-xs hover:bg-[#527E9A]"
+                                                    }`}
+                                                >
+                                                    {isCompleted
+                                                        ? "Pelajari Ulang"
+                                                        : "Lanjutkan"}
+                                                </Link>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
                             ) : (
-                                <div className="text-center py-6 bg-slate-50 rounded-lg border border-dashed border-slate-300">
-                                    <p className="text-slate-500 text-sm">
-                                        Belum ada course yang sedang dipelajari.
+                                <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] px-6 py-10 text-center">
+                                    <p className="text-sm font-medium text-slate-600">
+                                        Belum ada kelas yang sedang dipelajari.
+                                    </p>
+                                    <p className="mt-1 text-xs text-slate-400">
+                                        Mulai pilih roadmap pembelajaran pertamamu sekarang.
                                     </p>
                                     <Link
                                         href="/courses"
-                                        className="inline-block mt-3 px-4 py-2 bg-slate-900 text-white text-sm rounded-lg hover:bg-slate-800"
+                                        className="mt-4 inline-flex items-center rounded-xl bg-[#6594B1] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#527E9A]"
                                     >
-                                        Cari Course
+                                        Pilih Kelas
                                     </Link>
                                 </div>
                             )}
-                        </div>
-
-                        {/* Jadwal Terdekat */}
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                            <h2 className="text-lg font-bold text-slate-900 mb-4">
-                                Sesi Bimbingan Terdekat
-                            </h2>
-
-                            {lastBooking ? (
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-900 rounded-lg">
-                                    <div>
-                                        <h3 className="text-white font-semibold">
-                                            Mentor:{" "}
-                                            {lastBooking.mentor?.name ??
-                                                "Anonim"}
-                                        </h3>
-                                        <p className="text-sm text-slate-400">
-                                            <p className="text-sm text-slate-400">
-                                                {formatDateTime(
-                                                    lastBooking.schedule_time,
-                                                )}
-                                            </p>
-                                        </p>
-                                    </div>
-
-                                    {(lastBooking.status === "dikonfirmasi" ||
-                                        lastBooking.status === "confirmed") &&
-                                    lastBooking.discord_link ? (
-                                        <a
-                                            href={lastBooking.discord_link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white text-sm rounded-lg font-medium text-center"
-                                        >
-                                            Join Discord
-                                        </a>
-                                    ) : (
-                                        <span className="px-3 py-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-semibold">
-                                            Menunggu Konfirmasi
-                                        </span>
-                                    )}
-                                </div>
-                            ) : (
-                                <p className="text-sm text-slate-500 italic">
-                                    Belum ada jadwal bimbingan dalam waktu
-                                    dekat.
-                                </p>
-                            )}
-                        </div>
+                        </section>
 
                         {/* Riwayat Mentoring dan Rating */}
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                            <h2 className="text-lg font-bold text-slate-900 mb-2">
-                                Riwayat Mentoring
-                            </h2>
-                            <p className="text-sm text-slate-500 mb-5">
-                                Berikan rating dan ulasan setelah sesi mentoring
-                                selesai.
-                            </p>
+                        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7">
+                            <div className="mb-5">
+                                <h2 className="text-lg font-bold text-slate-900">
+                                    Riwayat Mentoring
+                                </h2>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Berikan rating dan ulasan setelah sesi bimbingan selesai.
+                                </p>
+                            </div>
 
                             {completedSessions.length > 0 ? (
-                                <div className="space-y-4">
+                                <div className="space-y-3.5">
                                     {completedSessions.map((session) => {
                                         const alreadyReviewed = Boolean(
                                             session.review,
@@ -244,55 +306,58 @@ export default function Dashboard() {
                                         return (
                                             <div
                                                 key={session.id}
-                                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-200 rounded-xl p-4"
+                                                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/80 p-4 transition hover:border-slate-300 sm:flex-row sm:items-center"
                                             >
                                                 <div>
-                                                    <h3 className="font-semibold text-slate-800">
-                                                        {session.mentor?.name ??
-                                                            "Mentor"}
-                                                    </h3>
-                                                    <p className="text-sm text-slate-500 mt-1">
-                                                        {session.schedule_time ??
-                                                            "Jadwal tidak tersedia"}
+                                                    <div className="flex items-center gap-2.5">
+                                                        <h3 className="font-bold text-slate-900">
+                                                            {session.mentor?.name ??
+                                                                "Mentor"}
+                                                        </h3>
+                                                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                                            Selesai
+                                                        </span>
+                                                    </div>
+                                                    <p className="mt-1 text-xs text-slate-500">
+                                                        {formatDateTime(
+                                                            session.schedule_time,
+                                                        )}
                                                     </p>
-                                                    <span className="inline-block mt-2 text-xs font-semibold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
-                                                        Selesai
-                                                    </span>
                                                 </div>
 
                                                 {alreadyReviewed ? (
-                                                    <div className="text-right">
-                                                        <div className="text-sm font-medium text-emerald-700">
-                                                            ★{" "}
-                                                            {
-                                                                session.review
-                                                                    .rating
-                                                            }
-                                                            /5 — Sudah diulas
+                                                    <div className="sm:text-right">
+                                                        <div className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
+                                                            <span>★</span>
+                                                            <span>
+                                                                {
+                                                                    session.review
+                                                                        .rating
+                                                                }
+                                                                /5 — Sudah diulas
+                                                            </span>
                                                         </div>
 
                                                         {session.review
                                                             .status ===
                                                             "menunggu" && (
-                                                            <p className="mt-1 text-xs font-medium text-amber-600">
-                                                                Menunggu
-                                                                moderasi admin
+                                                            <p className="mt-1 text-[11px] font-medium text-amber-600">
+                                                                Menunggu moderasi admin
                                                             </p>
                                                         )}
 
                                                         {session.review
                                                             .status ===
                                                             "ditolak" && (
-                                                            <p className="mt-1 text-xs font-medium text-rose-600">
-                                                                Ulasan ditolak
-                                                                oleh admin
+                                                            <p className="mt-1 text-[11px] font-medium text-rose-600">
+                                                                Ulasan ditolak admin
                                                             </p>
                                                         )}
                                                     </div>
                                                 ) : (
                                                     <Link
                                                         href={`/sessions/${session.id}/review`}
-                                                        className="inline-flex justify-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg"
+                                                        className="inline-flex items-center justify-center rounded-xl bg-[#6594B1] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#527E9A]"
                                                     >
                                                         Beri Rating
                                                     </Link>
@@ -302,46 +367,114 @@ export default function Dashboard() {
                                     })}
                                 </div>
                             ) : (
-                                <div className="text-center py-6 bg-slate-50 rounded-lg border border-dashed border-slate-300">
+                                <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] px-6 py-8 text-center">
                                     <p className="text-sm text-slate-500">
                                         Belum ada sesi mentoring yang selesai.
                                     </p>
                                 </div>
                             )}
-                        </div>
+                        </section>
                     </div>
 
-                    {/* Kolom Kanan */}
-                    {/* Kolom Kanan */}
-                    <div className="space-y-6">
-                        {/* Top Learner */}
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                            <div className="flex items-center justify-between mb-4">
+                    {/* Kolom Kanan (4 kolom): Jadwal Terdekat & Klarifikasi Admin */}
+                    <div className="space-y-8 lg:col-span-4">
+                        {/* Jadwal Terdekat */}
+                        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
+                            <div className="mb-4 flex items-center justify-between">
                                 <h2 className="text-lg font-bold text-slate-900">
-                                    Top Learner
+                                    Sesi Terdekat
                                 </h2>
-                                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-1 rounded-full">
-                                    Bulan Ini
-                                </span>
+                                <Link
+                                    href="/bookings"
+                                    className="text-xs font-semibold text-[#6594B1] hover:underline"
+                                >
+                                    Semua Jadwal
+                                </Link>
                             </div>
-                        </div>
 
-                        {/* Fire Streak */}
-                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                            <h2 className="text-lg font-bold text-slate-900">
-                                Fire Streak 🔥
-                            </h2>
-                        </div>
+                            {lastBooking ? (
+                                <div className="rounded-2xl bg-gradient-to-br from-[#6594B1] to-[#466E87] p-5 text-white shadow-sm">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs">
+                                            Mentoring 1-on-1
+                                        </span>
+                                        <span
+                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                                lastBooking.status ===
+                                                    "dikonfirmasi" ||
+                                                lastBooking.status ===
+                                                    "confirmed"
+                                                    ? "bg-[#91D06C] text-slate-900"
+                                                    : "bg-amber-300/90 text-slate-900"
+                                            }`}
+                                        >
+                                            {lastBooking.status ===
+                                                "dikonfirmasi" ||
+                                            lastBooking.status === "confirmed"
+                                                ? "Terkonfirmasi"
+                                                : "Menunggu Konfirmasi"}
+                                        </span>
+                                    </div>
+
+                                    <h3 className="mt-4 text-base font-bold">
+                                        {lastBooking.mentor?.name ?? "Mentor"}
+                                    </h3>
+                                    <p className="mt-1 text-xs text-white/85">
+                                        {formatDateTime(
+                                            lastBooking.schedule_time,
+                                        )}
+                                    </p>
+
+                                    <div className="mt-5">
+                                        {(lastBooking.status ===
+                                            "dikonfirmasi" ||
+                                            lastBooking.status ===
+                                                "confirmed") &&
+                                        lastBooking.discord_link ? (
+                                            <a
+                                                href={lastBooking.discord_link}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex w-full items-center justify-center rounded-xl bg-[#91D06C] px-4 py-2.5 text-xs font-bold text-slate-900 shadow-xs transition hover:bg-[#82C25D]"
+                                            >
+                                                Masuk Ruang Discord
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                href="/bookings"
+                                                className="flex w-full items-center justify-center rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                                            >
+                                                Lihat Detail Jadwal
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-center">
+                                    <p className="text-sm font-medium text-slate-600">
+                                        Belum ada jadwal terdekat
+                                    </p>
+                                    <p className="mt-1 text-xs text-slate-400">
+                                        Jadwalkan sesi diskusi bersama mentor pilihanmu.
+                                    </p>
+                                    <Link
+                                        href="/mentors"
+                                        className="mt-4 inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#6594B1] hover:text-[#6594B1]"
+                                    >
+                                        Jadwalkan Sesi
+                                    </Link>
+                                </div>
+                            )}
+                        </section>
 
                         {/* Permintaan Klarifikasi Admin */}
-                        <div className="rounded-xl border border-[#D5E0E8] bg-white p-5 shadow-sm sm:p-6">
+                        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
                             <div className="mb-4">
                                 <h2 className="text-lg font-bold text-slate-900">
                                     Perlu Klarifikasi Admin
                                 </h2>
-                                <p className="text-sm text-slate-500">
-                                    Permintaan klarifikasi terkait sesi
-                                    mentoring yang belum terselesaikan.
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Permintaan klarifikasi terkait sesi mentoring yang belum terselesaikan.
                                 </p>
                             </div>
 
@@ -361,14 +494,14 @@ export default function Dashboard() {
                                         inquiry?.deadline;
 
                                     return (
-                                        <div className="rounded-xl border border-[#CBD9E3] p-4">
+                                        <div className="rounded-xl border border-slate-200 bg-[#F8FAFC]/60 p-4">
                                             <div className="flex items-center justify-between gap-2">
-                                                <h3 className="text-sm font-semibold text-slate-900">
-                                                    Klarifikasi Sesi Mentoring
+                                                <h3 className="text-sm font-bold text-slate-900">
+                                                    Klarifikasi Sesi
                                                 </h3>
 
                                                 <span
-                                                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                                         hasResponded
                                                             ? "bg-emerald-50 text-emerald-700"
                                                             : "bg-amber-50 text-amber-700"
@@ -380,16 +513,16 @@ export default function Dashboard() {
                                                 </span>
                                             </div>
 
-                                            <div className="mt-3 space-y-2 text-sm text-slate-600">
+                                            <div className="mt-3 space-y-2 text-xs text-slate-600">
                                                 <p>
-                                                    <span className="font-medium text-slate-800">
+                                                    <span className="font-semibold text-slate-800">
                                                         Mentor:
                                                     </span>{" "}
                                                     {session?.mentor?.name ??
                                                         "-"}
                                                 </p>
                                                 <p>
-                                                    <span className="font-medium text-slate-800">
+                                                    <span className="font-semibold text-slate-800">
                                                         Jadwal:
                                                     </span>{" "}
                                                     {formatDateTime(
@@ -397,33 +530,33 @@ export default function Dashboard() {
                                                     )}
                                                 </p>
                                                 <p>
-                                                    <span className="font-medium text-slate-800">
-                                                        Tahap Klarifikasi:
+                                                    <span className="font-semibold text-slate-800">
+                                                        Tahap:
                                                     </span>{" "}
                                                     {inquiry?.stage ?? "-"}
                                                 </p>
                                                 <div>
-                                                    <p className="font-medium text-slate-800">
-                                                        Ringkasan Permintaan:
+                                                    <p className="font-semibold text-slate-800">
+                                                        Catatan Admin:
                                                     </p>
-                                                    <p className="mt-1 text-slate-600 line-clamp-3">
+                                                    <p className="mt-0.5 line-clamp-3 text-slate-600">
                                                         {inquiry?.admin_note ??
                                                             "Tidak ada catatan admin."}
                                                     </p>
                                                 </div>
-                                                <p className="text-xs text-slate-500">
+                                                <p className="pt-1 text-[11px] text-slate-500">
                                                     Batas respons:{" "}
                                                     {formatDateTime(deadline)}
                                                 </p>
                                             </div>
 
-                                            <div className="mt-3">
+                                            <div className="mt-4">
                                                 <Link
                                                     href={route(
                                                         "unresolved-case-inquiries.show",
                                                         recipient.id,
                                                     )}
-                                                    className="inline-flex rounded-lg border border-[#D5E0E8] bg-[#EAF3F8] px-3 py-2 text-xs font-semibold text-[#527F99] transition hover:bg-[#DCEAF1]"
+                                                    className="inline-flex w-full items-center justify-center rounded-xl bg-[#6594B1] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#527E9A]"
                                                 >
                                                     {hasResponded
                                                         ? "Lihat Detail"
@@ -434,13 +567,13 @@ export default function Dashboard() {
                                     );
                                 })()
                             ) : (
-                                <div className="rounded-xl border border-dashed border-[#CBD9E3] bg-[#F5F9FB] p-5 text-center">
-                                    <p className="text-sm text-slate-500">
-                                        Tidak ada permintaan klarifikasi saat
-                                        ini.
+                                <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-5 text-center">
+                                    <p className="text-xs text-slate-500">
+                                        Tidak ada permintaan klarifikasi saat ini.
                                     </p>
                                 </div>
                             )}
+
                             {unresolvedCaseInquiries.length > 1 && (
                                 <div className="mt-4 flex items-center justify-between">
                                     <button
@@ -453,12 +586,12 @@ export default function Dashboard() {
                                                     : prev - 1,
                                             )
                                         }
-                                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
                                     >
                                         ← Sebelumnya
                                     </button>
 
-                                    <span className="text-xs text-slate-500">
+                                    <span className="text-xs font-medium text-slate-500">
                                         {inquiryIndex + 1} /{" "}
                                         {unresolvedCaseInquiries.length}
                                     </span>
@@ -472,17 +605,18 @@ export default function Dashboard() {
                                                     unresolvedCaseInquiries.length,
                                             )
                                         }
-                                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
                                     >
                                         Selanjutnya →
                                     </button>
                                 </div>
                             )}
-                        </div>
+                        </section>
                     </div>
                 </div>
-            </div>
+            </main>
 
+            {/* Modal Ulasan Mentoring */}
             <Modal
                 show={Boolean(reviewSession)}
                 onClose={() => setReviewSession(null)}
@@ -491,7 +625,7 @@ export default function Dashboard() {
                 <div className="p-6 sm:p-8">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6594B1]">
+                            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#6594B1] uppercase">
                                 Menunggu Ulasan
                             </p>
                             <h2 className="mt-1 text-xl font-semibold text-slate-800">
