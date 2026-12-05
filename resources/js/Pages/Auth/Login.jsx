@@ -148,16 +148,18 @@ export default function Login({ status, canResetPassword }) {
                 <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-white/15 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-24 -right-24 h-[460px] w-[460px] rounded-full bg-[#91D06C]/20 blur-3xl" />
 
-                <div className="relative z-10">
-                    <Link href="/" className="group inline-flex items-center gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/95 p-2 shadow-lg shadow-slate-900/15 transition-transform duration-300 group-hover:scale-105">
-                            <img src="/images/pathwayIcon.png" alt="Pathway Logo" className="h-full w-full object-contain" />
-                        </div>
-                        <span className="font-heading text-2xl font-extrabold tracking-tight text-white">
-                            Pathway
-                        </span>
-                    </Link>
-                </div>
+            <div className="relative z-10">
+                <Link href="/" className="group inline-flex items-center gap-3">
+                    <img
+                        src="/images/pathwayIcon.png"
+                        alt="Pathway Logo"
+                        className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span className="font-heading text-2xl font-extrabold tracking-tight text-white">
+                        Pathway
+                    </span>
+                </Link>
+            </div>
 
                 <div className="relative z-10 my-auto max-w-lg">
                     <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs mb-6">
