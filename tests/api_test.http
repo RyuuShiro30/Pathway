@@ -1,0 +1,152 @@
+@baseUrl = https://pathwayapp.tech
+@xsrfToken = eyJpdiI6Ik1icG1jU2hlVGhURHMxVTkzSjBXUVE9PSIsInZhbHVlIjoibm10bUFXS2djN1crWXZLQis4aWRtbWhqK0F4M2wvTmVtb21kck1EVlBPYmRRZEw3R1lNWjRzdUJHWVU5WGVyTG9SODNMcjVxNVB5OGVNbWZxNUxyS2J5NDZTOGZSM2RFaVNNd0V2U3lRS3RzL0dveU1yVitCenpwQWwwRVU0Uk4iLCJtYWMiOiJhMjNlYTQ3MDFiMzRmYWQyZTU1OTFhYmQ0ZDZlZGE4ODUyNGY0NGVhODU1MjNkNWZjYTJmNzRmZTFlMTg2MjIzIiwidGFnIjoiIn0%3D
+@sessionCookie = eyJpdiI6IjNTd04xay95cU1hM04wZmlmaHBCZ2c9PSIsInZhbHVlIjoidHBkZzVmU3kyZnBYUEtpQm4xWTM1Uk9LQ2thenZNZmlDM3Awand3VFcweDU4Q1lGNk4zTmIyRjBlbFdQM0VlTkpDTHhJeFF5K1FmZ2F4VXlHS0UyRXJmeWFoVUN5REJ0T1hESFpmMHFGNjdteTdrcHFrdTk1d0xveEJzM3dnbXMiLCJtYWMiOiJkOGVjYzQ3NGQyOWFlYmUyMWIwODJlNDU0YWE0NWVlNjYwNzVjZGFmYzU2ZmY2MmM3ZTExNGRjZDMyZWYzNjQzIiwidGFnIjoiIn0%3D
+@courseSlug = belajar-postgresql-6af977a82f456
+@materialId = 1
+@journeySlug = ganti-dengan-slug-journey-asli
+@commentId = 1
+@mentorId = 1
+@sessionId = 1
+@recipientId = 1
+
+### ==========================================
+### 1. ENDPOINT PUBLIK (GET) — BISA LANGSUNG DITES
+### ==========================================
+
+### Halaman Utama (Welcome)
+GET {{baseUrl}}/
+Accept: application/json
+
+### Daftar Course (Katalog)
+GET {{baseUrl}}/courses
+Accept: application/json
+
+### Detail Course berdasarkan Slug
+GET {{baseUrl}}/courses/{{courseSlug}}
+Accept: application/json
+
+### Direktori Mentor
+GET {{baseUrl}}/mentors
+Accept: application/json
+
+### Detail Mentor berdasarkan ID
+GET {{baseUrl}}/mentors/{{mentorId}}
+Accept: application/json
+
+### Daftar Sharing Journey (Publik)
+GET {{baseUrl}}/journeys
+Accept: application/json
+
+### Detail Sharing Journey berdasarkan Slug
+GET {{baseUrl}}/journeys/{{journeySlug}}
+Accept: application/json
+
+
+### ==========================================
+### 2. ENDPOINT TERPROTEKSI SESSION (BUTUH LOGIN & COOKIE)
+### ==========================================
+
+### Dashboard User
+GET {{baseUrl}}/dashboard
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Ruang Belajar Course (/courses/{slug}/learn)
+GET {{baseUrl}}/courses/{{courseSlug}}/learn
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Tandai Materi Selesai (POST)
+POST {{baseUrl}}/courses/{{courseSlug}}/materials/{{materialId}}/complete
+Accept: application/json
+Content-Type: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Daftar Forum Diskusi Kelas
+GET {{baseUrl}}/courses/{{courseSlug}}/forums
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Buat Topik Forum Baru (POST)
+POST {{baseUrl}}/courses/{{courseSlug}}/forums
+Accept: application/json
+Content-Type: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+{
+  "title": "Pertanyaan tentang relasi database",
+  "content": "Bagaimana cara menghubungkan tabel course dengan course_materials?"
+}
+
+### Daftar Booking Saya
+GET {{baseUrl}}/bookings
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Buat Booking Mentoring Baru (POST /booking)
+POST {{baseUrl}}/booking
+Accept: application/json
+Content-Type: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+{
+  "mentor_id": 1,
+  "schedule_time": "2026-12-10 19:00:00"
+}
+
+### Kirim Rating & Ulasan Sesi Mentoring (POST)
+POST {{baseUrl}}/sessions/{{sessionId}}/review
+Accept: application/json
+Content-Type: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+{
+  "rating": 5,
+  "feedback": "Penjelasan sangat jelas dan membantu."
+}
+
+### Like / Bookmark Sharing Journey (POST)
+POST {{baseUrl}}/journeys/{{journeySlug}}/like
+Accept: application/json
+Content-Type: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Kirim Komentar Sharing Journey (POST)
+POST {{baseUrl}}/journeys/{{journeySlug}}/comments
+Accept: application/json
+Content-Type: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+{
+  "content": "Terima kasih sudah berbagi pengalaman belajarnya!"
+}
+
+### Hapus Komentar Sharing Journey (DELETE)
+DELETE {{baseUrl}}/journeys/{{journeySlug}}/comments/{{commentId}}
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Daftar Notifikasi
+GET {{baseUrl}}/notifications
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Tandai Semua Notifikasi Dibaca (PATCH)
+PATCH {{baseUrl}}/notifications/read-all
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+### Detail Klarifikasi Kasus Belum Selesai
+GET {{baseUrl}}/unresolved-case-inquiries/{{recipientId}}
+Accept: application/json
+Cookie: XSRF-TOKEN={{xsrfToken}}; laravel-session={{sessionCookie}}
+
+
+### ==========================================
+### 3. ENDPOINT TOKEN API (MEMAKAI BEARER TOKEN, BUKAN COOKIE)
+### ==========================================
+
+### Cek Data User API (/api/user)
+GET {{baseUrl}}/api/user
+Accept: application/json
+Authorization: Bearer isi_bearer_token_jika_ada
