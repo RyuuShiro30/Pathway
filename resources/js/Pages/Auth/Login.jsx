@@ -32,7 +32,7 @@ export default function Login({ status, canResetPassword }) {
             return 'Alamat email wajib diisi.';
         }
         if (!EMAIL_REGEX.test(trimmed)) {
-            return 'Format email tidak valid. Masukkan alamat email yang benar (contoh: nama@gmail.com atau nama@kampus.ac.id).';
+            return 'Format email tidak valid. Masukkan alamat email yang benar.';
         }
         return '';
     };
@@ -98,7 +98,6 @@ export default function Login({ status, canResetPassword }) {
 
     const emailErrorMessage = clientErrors.email || errors.email;
     const passwordErrorMessage = clientErrors.password || errors.password;
-    const isEmailValid = data.email.trim().length > 0 && EMAIL_REGEX.test(data.email.trim());
 
     // Pesan gagal autentikasi dari server (misal: email & password tidak sesuai)
     const serverAuthError =
@@ -171,7 +170,7 @@ export default function Login({ status, canResetPassword }) {
                         Lanjutkan <br /> Perjalanan Belajarmu.
                     </h1>
                     <p className="text-blue-50/90 text-base xl:text-lg leading-relaxed">
-                        Masuk menggunakan <span className="font-semibold text-white">email pribadi maupun akun kampus</span> untuk
+                        Masuk menggunakan <span className="font-semibold text-white">akun Pathway Anda</span> untuk
                         melanjutkan modul terstruktur, memantau jadwal mentoring Discord, dan berdiskusi dengan komunitas.
                     </p>
 
@@ -214,7 +213,7 @@ export default function Login({ status, canResetPassword }) {
                             Selamat Datang
                         </h2>
                         <p className="mt-1.5 text-sm text-slate-500">
-                            Masukkan alamat <span className="font-semibold text-slate-700">email</span> (pribadi atau kampus) dan kata sandi Anda.
+                            Masukkan alamat <span className="font-semibold text-slate-700">email</span> dan kata sandi Anda.
                         </p>
                     </div>
 
@@ -242,20 +241,9 @@ export default function Login({ status, canResetPassword }) {
                     )}
 
                     <form onSubmit={submit} noValidate className="mt-6 space-y-5">
-                        {/* INPUT EMAIL (UMUM / KAMPUS) */}
+                        {/* INPUT EMAIL */}
                         <div>
-                            <div className="flex items-center justify-between">
-                                <InputLabel htmlFor="email" value="Alamat Email" className="text-slate-700 font-semibold" />
-                                <span
-                                    className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                                        isEmailValid
-                                            ? 'bg-[#EAF5E1] text-[#5C6F2B]'
-                                            : 'bg-slate-100 text-slate-500'
-                                    }`}
-                                >
-                                    {isEmailValid ? '✓ Email valid' : 'Email pribadi / kampus'}
-                                </span>
-                            </div>
+                            <InputLabel htmlFor="email" value="Alamat Email" className="text-slate-700 font-semibold" />
 
                             <div className="relative mt-1.5">
                                 <input
@@ -266,7 +254,7 @@ export default function Login({ status, canResetPassword }) {
                                     value={data.email}
                                     autoComplete="username"
                                     autoFocus
-                                    placeholder="nama@gmail.com / nama@kampus.ac.id"
+                                    placeholder="Masukkan alamat email"
                                     onChange={handleEmailChange}
                                     onBlur={handleEmailBlur}
                                     className={`block w-full rounded-xl border bg-slate-50/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 ${
