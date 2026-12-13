@@ -44,7 +44,6 @@ class LoginRequest extends FormRequest
                 'required',
                 'string',
                 'email',
-                'regex:/^[a-z0-9._%+-]+@gmail\.com$/i',
             ],
             'password' => ['required', 'string'],
         ];
@@ -60,7 +59,6 @@ class LoginRequest extends FormRequest
         return [
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
-            'email.regex' => 'Email wajib menggunakan domain @gmail.com (contoh: nama@gmail.com).',
             'password.required' => 'Kata sandi wajib diisi.',
         ];
     }

@@ -4,7 +4,7 @@ import InputLabel from '@/Components/InputLabel';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
-const GMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
@@ -31,8 +31,8 @@ export default function Login({ status, canResetPassword }) {
         if (!trimmed) {
             return 'Alamat email wajib diisi.';
         }
-        if (!GMAIL_REGEX.test(trimmed)) {
-            return 'Format email tidak valid. Wajib menggunakan alamat @gmail.com (contoh: nama@gmail.com).';
+        if (!EMAIL_REGEX.test(trimmed)) {
+            return 'Format email tidak valid. Masukkan alamat email yang benar (contoh: nama@gmail.com atau nama@kampus.ac.id).';
         }
         return '';
     };
@@ -98,7 +98,7 @@ export default function Login({ status, canResetPassword }) {
 
     const emailErrorMessage = clientErrors.email || errors.email;
     const passwordErrorMessage = clientErrors.password || errors.password;
-    const isGmailValid = data.email.trim().length > 0 && GMAIL_REGEX.test(data.email.trim());
+    const isEmailValid = data.email.trim().length > 0 && EMAIL_REGEX.test(data.email.trim());
 
     // Pesan gagal autentikasi dari server (misal: email & password tidak sesuai)
     const serverAuthError =
@@ -148,18 +148,18 @@ export default function Login({ status, canResetPassword }) {
                 <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-white/15 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-24 -right-24 h-[460px] w-[460px] rounded-full bg-[#91D06C]/20 blur-3xl" />
 
-            <div className="relative z-10">
-                <Link href="/" className="group inline-flex items-center gap-3">
-                    <img
-                        src="/images/pathwayIcon.png"
-                        alt="Pathway Logo"
-                        className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <span className="font-heading text-2xl font-extrabold tracking-tight text-white">
-                        Pathway
-                    </span>
-                </Link>
-            </div>
+                <div className="relative z-10">
+                    <Link href="/" className="group inline-flex items-center gap-3">
+                        <img
+                            src="/images/pathwayIcon.png"
+                            alt="Pathway Logo"
+                            className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <span className="font-heading text-2xl font-extrabold tracking-tight text-white">
+                            Pathway
+                        </span>
+                    </Link>
+                </div>
 
                 <div className="relative z-10 my-auto max-w-lg">
                     <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs mb-6">
@@ -171,7 +171,7 @@ export default function Login({ status, canResetPassword }) {
                         Lanjutkan <br /> Perjalanan Belajarmu.
                     </h1>
                     <p className="text-blue-50/90 text-base xl:text-lg leading-relaxed">
-                        Masuk menggunakan akun <span className="font-semibold text-white">@gmail.com</span> untuk
+                        Masuk menggunakan <span className="font-semibold text-white">email pribadi maupun akun kampus</span> untuk
                         melanjutkan modul terstruktur, memantau jadwal mentoring Discord, dan berdiskusi dengan komunitas.
                     </p>
 
@@ -214,7 +214,7 @@ export default function Login({ status, canResetPassword }) {
                             Selamat Datang
                         </h2>
                         <p className="mt-1.5 text-sm text-slate-500">
-                            Masukkan akun <span className="font-semibold text-slate-700">@gmail.com</span> dan kata sandi Anda.
+                            Masukkan alamat <span className="font-semibold text-slate-700">email</span> (pribadi atau kampus) dan kata sandi Anda.
                         </p>
                     </div>
 
@@ -242,18 +242,18 @@ export default function Login({ status, canResetPassword }) {
                     )}
 
                     <form onSubmit={submit} noValidate className="mt-6 space-y-5">
-                        {/* INPUT EMAIL (@gmail.com ONLY) */}
+                        {/* INPUT EMAIL (UMUM / KAMPUS) */}
                         <div>
                             <div className="flex items-center justify-between">
-                                <InputLabel htmlFor="email" value="Email Gmail" className="text-slate-700 font-semibold" />
+                                <InputLabel htmlFor="email" value="Alamat Email" className="text-slate-700 font-semibold" />
                                 <span
                                     className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                                        isGmailValid
+                                        isEmailValid
                                             ? 'bg-[#EAF5E1] text-[#5C6F2B]'
                                             : 'bg-slate-100 text-slate-500'
                                     }`}
                                 >
-                                    {isGmailValid ? '✓ @gmail.com valid' : 'Wajib @gmail.com'}
+                                    {isEmailValid ? '✓ Email valid' : 'Email pribadi / kampus'}
                                 </span>
                             </div>
 
@@ -266,7 +266,7 @@ export default function Login({ status, canResetPassword }) {
                                     value={data.email}
                                     autoComplete="username"
                                     autoFocus
-                                    placeholder="nama@gmail.com"
+                                    placeholder="nama@gmail.com / nama@kampus.ac.id"
                                     onChange={handleEmailChange}
                                     onBlur={handleEmailBlur}
                                     className={`block w-full rounded-xl border bg-slate-50/60 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 ${
