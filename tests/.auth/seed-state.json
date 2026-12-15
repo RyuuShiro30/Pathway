@@ -1,0 +1,15 @@
+{
+  "student_id": 20,
+  "student_other_id": 21,
+  "mentor_user_id": 22,
+  "mentor_profile_id": 9,
+  "unverified_mentor_user_id": 23,
+  "suspended_mentor_user_id": 24,
+  "admin_id": 25,
+  "course_slug": "dasar-laravel-qa",
+  "course_id": 5,
+  "material_id": 349,
+  "draft_course_slug": "draft-course-qa",
+  "journey_slug": "journey-pertama-qa",
+  "forum_id": 1
+}

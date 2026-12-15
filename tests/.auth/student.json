@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "XSRF-TOKEN",
+      "value": "eyJpdiI6ImNweXgzbEhFOXI2UlMwS091WVQ4NGc9PSIsInZhbHVlIjoia1pYa3daek1qb1pPVjFuVHVnaHVxN081T1h0TDAxRDZUR28rQ095Tm4vUThXUFRtbHlPSVlJS1BNNFNnWDNIemZTTms5b2dUOUZLRjFjeU55SU1KTkdrbVRoVFdXcHFsYThGL2hTZXdQU29lWGdyNGhvM1FhcEhTMVFPUVpTamEiLCJtYWMiOiIyYTljNDM1MjdlNjUwN2Y0YjEzMjhhMzczMzQ0NWExZDU1ZWY0ODUzMWI0ZjMzZWYzNjY3MGU0M2VjZjg5ZmI4IiwidGFnIjoiIn0%3D",
+      "domain": "127.0.0.1",
+      "path": "/",
+      "expires": 1797348762.644396,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "laravel-session",
+      "value": "eyJpdiI6IkRLdlAvS0xjcVpEQldtYWJmUUpuVFE9PSIsInZhbHVlIjoiWUZDeEZMMlM3NVdCZGVvY0RUSTFZZ01TQStZSVBTQzZaSzQxNU1rWGdzTHNUWUJWTzMza0RFckJKbkNHTHRSeldkdE11QlRBcDlqTnJyc1F3dWV3M3o5bTZmeDlDUnhJWGV2MXlWQU9nREx4QlFGTkV1bXM0N20zSnp2WXdNeHkiLCJtYWMiOiJhMTYyOWEwMTc0NjVkNzBlNzBjMTA1ODRkZjk5ZmM1ZDVmNmU0Y2Q1YmYxNzVmNDg3M2NkNGVkOTg4MTYxNGNlIiwidGFnIjoiIn0%3D",
+      "domain": "127.0.0.1",
+      "path": "/",
+      "expires": 1797348762.644956,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}
