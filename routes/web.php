@@ -340,43 +340,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/mentor/certificates/{certificate}', [MentorRegistrationController::class, 'destroyCertificate'])
         ->name('mentor.certificate.destroy');
 
-    // Mentor-only: Dashboard, Availability, Requests, Booking, Session, Refund
-    Route::middleware('mentor')->group(function () {
-
-        // Dashboard & Availability
-        Route::get('/mentor/dashboard', [MentorProfileController::class, 'dashboard'])
-            ->name('mentor.dashboard');
-
-        Route::patch('/mentor/availability', [MentorProfileController::class, 'updateAvailability'])
-            ->name('mentor.availability.update');
-
-        // Badge
-        Route::get('/mentor/badges', [BadgeController::class, 'index'])
-            ->name('mentor.badges.index');
-
-        Route::post('/mentor/badges/{id}/redeem', [BadgeController::class, 'redeem'])
-            ->whereNumber('id')
-            ->name('mentor.badges.redeem');
-
-        // Merchandise
-        Route::get('/mentor/merchandise', [MerchandiseController::class, 'index'])
-            ->name('mentor.merchandise.index');
-
-        Route::post('/mentor/merchandise/{id}/redeem', [MerchandiseController::class, 'redeem'])
-            ->whereNumber('id')
-            ->name('mentor.merchandise.redeem');
-
-        Route::get('/mentor/merchandise/history', [MerchandiseController::class, 'history'])
-            ->name('mentor.merchandise.history');
-
-        Route::get('/mentor/rewards', [RewardController::class, 'index'])
-            ->name('mentor.rewards.index');
-
-        Route::get('/mentor/points/history', [RewardController::class, 'history'])
-            ->name('mentor.points.history');
-    });
-
-    // Booking Mentoring
+    // Booking Mentoring (Student)
     Route::get('/mentors/{mentor}/booking', [MentoringSessionController::class, 'schedule'])
         ->name('student.booking.schedule');
 
@@ -426,67 +390,13 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('student.bookings.payment-final.upload');
 
-    // Mentor Booking Requests
-    Route::get('/mentor/requests', [MentoringSessionController::class, 'requests'])
-        ->name('mentor.requests');
-
-    Route::get('/mentor/booking/{id}', [MentoringSessionController::class, 'show'])
-        ->whereNumber('id')
-        ->name('mentor.booking.show');
-
-    Route::patch('/mentor/booking/{id}/respond', [MentoringSessionController::class, 'respond'])
-        ->whereNumber('id')
-        ->name('mentor.booking.respond');
-
-    Route::patch('/mentor/booking/{id}/reschedule/respond', [MentoringSessionController::class, 'respondReschedule'])
-        ->whereNumber('id')
-        ->name('mentor.booking.reschedule.respond');
-
-    // Mentor Session Tracking
-    Route::get('/mentor/session/{id}', [MentoringSessionController::class, 'tracking'])
-        ->whereNumber('id')
-        ->name('mentor.session.tracking');
-
-    Route::patch('/mentor/session/{id}/start', [MentoringSessionController::class, 'startSession'])
-        ->whereNumber('id')
-        ->name('mentor.session.start');
-
-    Route::patch('/mentor/session/{id}/complete', [MentoringSessionController::class, 'completeSession'])
-        ->whereNumber('id')
-        ->name('mentor.session.complete');
-
-    Route::patch('/mentor/session/{id}/cancel', [MentoringSessionController::class, 'cancelSession'])
-        ->whereNumber('id')
-        ->name('mentor.session.cancel');
-
-    // No-show (dipakai murid dan mentor)
+    // No-show & Klarifikasi (dipakai murid dan mentor)
     Route::post('/unresolved-case-inquiries/{recipient}/respond', [UnresolvedCaseInquiryResponseController::class, 'store'])
         ->whereNumber('recipient')
         ->name('unresolved-case-inquiries.respond');
 
-    //klarifikasi
-    Route::get(
-        '/unresolved-case-inquiries/{recipient}',
-        [UnresolvedCaseInquiryResponseController::class, 'show']
-    )->name('unresolved-case-inquiries.show');
-
-    // Mentor Refund & No Show
-    Route::patch('/mentor/session/{id}/refund', [MentoringSessionController::class, 'completeRefund'])
-        ->whereNumber('id')
-        ->name('mentor.refund.complete');
-
-    Route::get('/mentor/session/{id}/refund', [MentoringSessionController::class, 'refundForm'])
-        ->whereNumber('id')
-        ->name('mentor.refund.form');
-
-    // Halaman penawaran jadwal pengganti
-    Route::get('/mentor/session/{id}/reschedule-offer', [MentoringSessionController::class, 'rescheduleOfferForm'])
-        ->whereNumber('id')
-        ->name('mentor.refund.reschedule-offer.form');
-
-    Route::post('/mentor/session/{id}/refund/reschedule-offer', [MentoringSessionController::class, 'offerRefundReschedule'])
-        ->whereNumber('id')
-        ->name('mentor.refund.reschedule-offer');
+    Route::get('/unresolved-case-inquiries/{recipient}', [UnresolvedCaseInquiryResponseController::class, 'show'])
+        ->name('unresolved-case-inquiries.show');
 
     Route::post('/sessions/{id}/no-show', [NoShowReportController::class, 'store'])
         ->whereNumber('id')
@@ -506,8 +416,41 @@ Route::middleware('auth')->group(function () {
         ->where('type', 'dp|final|refund|session')
         ->name('session.proof');
 
-    // Mentor Booking Requests
+    // Mentor-only: Dashboard, Availability, Gamification, Requests, Booking, Session, Refund
     Route::middleware('mentor')->group(function () {
+        // Dashboard & Availability
+        Route::get('/mentor/dashboard', [MentorProfileController::class, 'dashboard'])
+            ->name('mentor.dashboard');
+
+        Route::patch('/mentor/availability', [MentorProfileController::class, 'updateAvailability'])
+            ->name('mentor.availability.update');
+
+        // Badge
+        Route::get('/mentor/badges', [BadgeController::class, 'index'])
+            ->name('mentor.badges.index');
+
+        Route::post('/mentor/badges/{id}/redeem', [BadgeController::class, 'redeem'])
+            ->whereNumber('id')
+            ->name('mentor.badges.redeem');
+
+        // Merchandise
+        Route::get('/mentor/merchandise', [MerchandiseController::class, 'index'])
+            ->name('mentor.merchandise.index');
+
+        Route::post('/mentor/merchandise/{id}/redeem', [MerchandiseController::class, 'redeem'])
+            ->whereNumber('id')
+            ->name('mentor.merchandise.redeem');
+
+        Route::get('/mentor/merchandise/history', [MerchandiseController::class, 'history'])
+            ->name('mentor.merchandise.history');
+
+        Route::get('/mentor/rewards', [RewardController::class, 'index'])
+            ->name('mentor.rewards.index');
+
+        Route::get('/mentor/points/history', [RewardController::class, 'history'])
+            ->name('mentor.points.history');
+
+        // Mentor Booking Requests
         Route::get('/mentor/requests', [MentoringSessionController::class, 'requests'])
             ->name('mentor.requests');
 

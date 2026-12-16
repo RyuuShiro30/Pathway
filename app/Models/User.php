@@ -17,6 +17,7 @@ use Illuminate\Notifications\Notifiable;
     'name',
     'email',
     'password',
+    'role',
     'photo_path',
     'cloudinary_public_id',
     'bank_name',

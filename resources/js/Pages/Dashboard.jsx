@@ -17,9 +17,15 @@ export default function Dashboard() {
     const modulSelesaiCount = props.modulSelesaiCount || 0;
     const sesiSelesaiCount = props.sesiSelesaiCount || 0;
 
+    // Sinkronkan modal ulasan langsung dengan props completedSessions user yang aktif
     const pendingReviewSession =
         completedSessions.find((session) => !session.review) || null;
-    const [reviewSession, setReviewSession] = useState(pendingReviewSession);
+    const [dismissedReviewId, setDismissedReviewId] = useState(null);
+
+    const reviewSession =
+        pendingReviewSession && pendingReviewSession.id !== dismissedReviewId
+            ? pendingReviewSession
+            : null;
 
     const {
         data: reviewData,
@@ -33,6 +39,12 @@ export default function Dashboard() {
         feedback: "",
     });
 
+    const closeReviewModal = () => {
+        if (reviewSession) {
+            setDismissedReviewId(reviewSession.id);
+        }
+    };
+
     const submitReview = (event) => {
         event.preventDefault();
 
@@ -40,9 +52,12 @@ export default function Dashboard() {
             return;
         }
 
-        postReview(`/sessions/${reviewSession.id}/review`, {
+        const currentSessionId = reviewSession.id;
+
+        postReview(`/sessions/${currentSessionId}/review`, {
+            preserveScroll: true,
             onSuccess: () => {
-                setReviewSession(null);
+                setDismissedReviewId(currentSessionId);
                 resetReview();
             },
         });
@@ -70,6 +85,10 @@ export default function Dashboard() {
     };
 
     const [inquiryIndex, setInquiryIndex] = useState(0);
+    const activeInquiryIndex =
+        unresolvedCaseInquiries.length > 0
+            ? Math.min(inquiryIndex, unresolvedCaseInquiries.length - 1)
+            : 0;
 
     const stats = [
         {
@@ -481,7 +500,9 @@ export default function Dashboard() {
                             {unresolvedCaseInquiries.length > 0 ? (
                                 (() => {
                                     const recipient =
-                                        unresolvedCaseInquiries[inquiryIndex];
+                                        unresolvedCaseInquiries[
+                                            activeInquiryIndex
+                                        ];
                                     const inquiry = recipient.inquiry;
                                     const session =
                                         inquiry?.unresolved_session_case
@@ -592,7 +613,7 @@ export default function Dashboard() {
                                     </button>
 
                                     <span className="text-xs font-medium text-slate-500">
-                                        {inquiryIndex + 1} /{" "}
+                                        {activeInquiryIndex + 1} /{" "}
                                         {unresolvedCaseInquiries.length}
                                     </span>
 
@@ -619,7 +640,7 @@ export default function Dashboard() {
             {/* Modal Ulasan Mentoring */}
             <Modal
                 show={Boolean(reviewSession)}
-                onClose={() => setReviewSession(null)}
+                onClose={closeReviewModal}
                 maxWidth="lg"
             >
                 <div className="p-6 sm:p-8">
@@ -639,7 +660,7 @@ export default function Dashboard() {
 
                         <button
                             type="button"
-                            onClick={() => setReviewSession(null)}
+                            onClick={closeReviewModal}
                             aria-label="Tutup form ulasan"
                             className="rounded-lg px-2 text-2xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                         >
@@ -722,7 +743,7 @@ export default function Dashboard() {
                         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
-                                onClick={() => setReviewSession(null)}
+                                onClick={closeReviewModal}
                                 className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
                             >
                                 Nanti Saja
