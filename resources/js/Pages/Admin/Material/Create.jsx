@@ -31,37 +31,44 @@ export default function Create({ course, existingSections = [], nextOrder = 1 })
     };
 
     const inputClass =
-        'w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#6594B1] outline-none';
+        'w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#6594B1] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6594B1]/20 transition';
 
     return (
         <AdminLayout>
             <Head title={`Tambah Materi: ${course.title} | Admin`} />
 
-            <div className="p-8 max-w-3xl mx-auto">
-                <Link
-                    href={`/admin/courses/${course.id}/materials`}
-                    className="text-sm font-medium text-slate-500 hover:text-slate-800 mb-2 inline-block"
-                >
-                    &larr; Kembali ke Daftar Materi
-                </Link>
-                <h1 className="text-3xl font-extrabold text-slate-900 mb-8">
-                    Tambah Materi: {course.title}
-                </h1>
+            <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
+                <div className="mb-6">
+                    <Link
+                        href={`/admin/courses/${course.id}/materials`}
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800 transition-colors"
+                    >
+                        <span>&larr;</span>
+                        <span>Kembali ke Daftar Materi</span>
+                    </Link>
+
+                    <h1 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                        Tambah Materi: {course.title}
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-500">
+                        Tambahkan modul pembelajaran baru ke dalam section course ini.
+                    </p>
+                </div>
 
                 <form
                     onSubmit={submit}
-                    className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 space-y-5"
+                    className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs"
                 >
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
-                            Nama Bagian (Section)
+                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                            Nama Bagian (Section) <span className="text-rose-500">*</span>
                         </label>
 
                         {hasSavedSections && (
                             <select
                                 value={isNewSection ? '__new__' : data.section_name}
                                 onChange={handleSectionSelect}
-                                className={`${inputClass} ${isNewSection ? 'mb-3' : ''}`}
+                                className={`${inputClass} cursor-pointer ${isNewSection ? 'mb-3' : ''}`}
                             >
                                 {existingSections.map((section, idx) => (
                                     <option key={idx} value={section}>
@@ -84,66 +91,96 @@ export default function Create({ course, existingSections = [], nextOrder = 1 })
                         )}
 
                         {errors.section_name && (
-                            <p className="text-red-500 text-xs mt-1">{errors.section_name}</p>
+                            <p className="mt-1 text-xs text-rose-600">{errors.section_name}</p>
                         )}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Judul Materi</label>
+                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                            Judul Materi <span className="text-rose-500">*</span>
+                        </label>
                         <input
                             type="text"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
+                            placeholder="Contoh: Pengenalan Arsitektur MVC"
                             className={inputClass}
                             required
                         />
-                        {errors.title && <p className="text-red-500 text-xs mt-1">{errors.title}</p>}
+                        {errors.title && (
+                            <p className="mt-1 text-xs text-rose-600">{errors.title}</p>
+                        )}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Isi Materi</label>
+                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                            Isi Materi <span className="text-rose-500">*</span>
+                        </label>
                         <textarea
                             rows="6"
                             value={data.content}
                             onChange={(e) => setData('content', e.target.value)}
+                            placeholder="Tuliskan penjelasan atau isi materi pembelajaran..."
                             className={inputClass}
                             required
                         />
-                        {errors.content && <p className="text-red-500 text-xs mt-1">{errors.content}</p>}
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Video URL (opsional)</label>
-                        <input
-                            type="url"
-                            value={data.video_url}
-                            onChange={(e) => setData('video_url', e.target.value)}
-                            className={inputClass}
-                        />
-                        {errors.video_url && <p className="text-red-500 text-xs mt-1">{errors.video_url}</p>}
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Urutan Modul</label>
-                        <input
-                            type="number"
-                            value={data.sequence_order}
-                            onChange={(e) => setData('sequence_order', e.target.value)}
-                            className={inputClass}
-                            required
-                        />
-                        {errors.sequence_order && (
-                            <p className="text-red-500 text-xs mt-1">{errors.sequence_order}</p>
+                        {errors.content && (
+                            <p className="mt-1 text-xs text-rose-600">{errors.content}</p>
                         )}
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="w-full py-3 bg-[#6594B1] hover:bg-[#6b9bc3] text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
-                    >
-                        {processing ? 'Menyimpan...' : 'Simpan Materi'}
-                    </button>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="md:col-span-2">
+                            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                Video URL (Opsional)
+                            </label>
+                            <input
+                                type="url"
+                                value={data.video_url}
+                                onChange={(e) => setData('video_url', e.target.value)}
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                className={inputClass}
+                            />
+                            {errors.video_url && (
+                                <p className="mt-1 text-xs text-rose-600">{errors.video_url}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                Urutan Modul <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                min="1"
+                                value={data.sequence_order}
+                                onChange={(e) => setData('sequence_order', e.target.value)}
+                                className={inputClass}
+                                required
+                            />
+                            {errors.sequence_order && (
+                                <p className="mt-1 text-xs text-rose-600">
+                                    {errors.sequence_order}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                        <Link
+                            href={`/admin/courses/${course.id}/materials`}
+                            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
+                        >
+                            Batal
+                        </Link>
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-xl bg-[#6594B1] px-5 py-2.5 text-sm font-semibold text-white shadow-2xs hover:bg-[#557F99] transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                        >
+                            {processing ? 'Menyimpan...' : 'Simpan Materi'}
+                        </button>
+                    </div>
                 </form>
             </div>
         </AdminLayout>
