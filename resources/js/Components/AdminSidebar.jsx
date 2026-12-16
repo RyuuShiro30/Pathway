@@ -59,11 +59,6 @@ const icons = {
             <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
     ),
-    forums: (
-        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-    ),
     badges: (
         <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="8" r="6" />
@@ -138,7 +133,6 @@ export default function AdminSidebar({
                     icon: icons.noShow,
                     badge: disputedNoShowCount,
                 },
-                { name: 'Forum Diskusi', path: '/admin/forums', icon: icons.forums },
             ],
         },
         {
