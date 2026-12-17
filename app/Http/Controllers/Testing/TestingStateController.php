@@ -246,7 +246,27 @@ class TestingStateController extends Controller
             ]);
             return response()->json(['session_id' => $sessionId]);
         }
+        if ($type === 'confirmed_session_reschedule') {
+            $scheduleTime = $now->copy()->addDays(2)->setTime(8, 0);
 
+            $sessionId = DB::table('mentoring_sessions')->insertGetId([
+                'student_id' => $request->input('student_id'),
+                'mentor_id' => $request->input('mentor_id'),
+                'status' => 'dikonfirmasi',
+                'schedule_time' => $scheduleTime,
+                'end_time' => $scheduleTime->copy()->addHour(),
+                'duration_hours' => 1,
+                'payment_dp_status' => 'tidak_berlaku',
+                'payment_final_status' => 'tidak_berlaku',
+                'refund_status' => 'tidak_berlaku',
+                'is_free_session' => true,
+                'price_snapshot' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            return response()->json(['session_id' => $sessionId]);
+        }
         return response()->json(['status' => 'ok', 'scenario' => $type]);
     }
 
