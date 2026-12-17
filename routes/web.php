@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminJourneyController;
 use App\Http\Controllers\Admin\AdminJourneyReportController;
 use App\Http\Controllers\Admin\AdminMaterialController;
+use App\Http\Controllers\Admin\AdminMaterialQuizController;
 use App\Http\Controllers\Admin\AdminMentorController;
 use App\Http\Controllers\Admin\AdminMerchandiseController;
 use App\Http\Controllers\Admin\AdminMerchandiseOrderController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Admin\AdminUnresolvedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\CourseQuizController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForumController;
 use App\Http\Controllers\JourneyController;
@@ -113,6 +115,19 @@ Route::middleware('guest')->prefix('admin')->name('admin.')->group(function () {
 Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('courses', AdminCourseController::class);
     Route::resource('courses.materials', AdminMaterialController::class)->shallow();
+
+    // Kelola Kuis per Materi
+    Route::get('/materials/{material}/quiz', [AdminMaterialQuizController::class, 'edit'])
+        ->whereNumber('material')
+        ->name('materials.quiz.edit');
+
+    Route::put('/materials/{material}/quiz', [AdminMaterialQuizController::class, 'update'])
+        ->whereNumber('material')
+        ->name('materials.quiz.update');
+
+    Route::delete('/materials/{material}/quiz', [AdminMaterialQuizController::class, 'destroy'])
+        ->whereNumber('material')
+        ->name('materials.quiz.destroy');
 
     Route::patch('/courses/{course}/toggle-status', [AdminCourseController::class, 'toggleStatus'])
         ->name('courses.toggle-status');
@@ -235,6 +250,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/courses/{slug}/materials/{materialId}/complete', [CourseController::class, 'markAsCompleted'])
         ->whereNumber('materialId')
         ->name('courses.materials.complete');
+
+    Route::post('/courses/{slug}/materials/{materialId}/quiz/submit', [CourseQuizController::class, 'submit'])
+        ->whereNumber('materialId')
+        ->name('courses.quiz.submit');
 
     // Forum Diskusi Kelas
     Route::get('/courses/{course:slug}/forums', [ForumController::class, 'index'])

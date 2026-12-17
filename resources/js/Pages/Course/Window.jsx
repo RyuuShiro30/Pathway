@@ -48,7 +48,7 @@ export default function Window({ course, materials = {} }) {
                         <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
                             <span>📚</span> Modul Pembelajaran
                         </h2>
-                        
+
                         <div className="space-y-4">
                             {materialList.length > 0 ? (
                                 materialList.map((materi, index) => {
@@ -60,8 +60,21 @@ export default function Window({ course, materials = {} }) {
                                             <div className="flex-shrink-0 w-10 h-10 bg-slate-200 text-slate-700 rounded-full flex items-center justify-center font-bold text-sm">
                                                 {itemNumber}
                                             </div>
-                                            <div>
-                                                <h4 className="text-base font-bold text-slate-800">{materi.title}</h4>
+                                            <div className="flex-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <h4 className="text-base font-bold text-slate-800">{materi.title}</h4>
+                                                    {materi.quiz && materi.quiz.questions_count > 0 && (
+                                                        <span
+                                                            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                                                                materi.quiz.is_required
+                                                                    ? 'bg-amber-50 text-amber-700 border border-amber-200/70'
+                                                                    : 'bg-sky-50 text-sky-700 border border-sky-200/70'
+                                                            }`}
+                                                        >
+                                                            {materi.quiz.is_required ? 'Kuis Wajib' : 'Ada Kuis'} · {materi.quiz.questions_count} soal
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <p className="text-xs text-slate-500 mt-0.5">Modul Akses Online</p>
                                             </div>
                                         </div>

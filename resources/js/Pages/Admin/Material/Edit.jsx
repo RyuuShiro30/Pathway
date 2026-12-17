@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 
-export default function Edit({ course, material, existingSections = [] }) {
+export default function Edit({ course, material, quizSummary = null, existingSections = [] }) {
     const sectionOptions = Array.from(
         new Set([...existingSections, material.section_name].filter(Boolean)),
     );
@@ -59,6 +59,27 @@ export default function Edit({ course, material, existingSections = [] }) {
                             {course.title}
                         </span>
                     </p>
+                </div>
+
+                {/* Pintasan Kelola Kuis */}
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-2xs">
+                    <div>
+                        <p className="text-sm font-bold text-slate-800">
+                            Kuis Evaluasi Materi
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                            {quizSummary && quizSummary.questions_count > 0
+                                ? `${quizSummary.title} · ${quizSummary.questions_count} soal (KKM ${quizSummary.passing_score})`
+                                : 'Belum ada kuis terpasang pada materi ini.'}
+                        </p>
+                    </div>
+
+                    <Link
+                        href={`/admin/materials/${material.id}/quiz`}
+                        className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"
+                    >
+                        {quizSummary ? 'Kelola Kuis →' : 'Tambah Kuis →'}
+                    </Link>
                 </div>
 
                 <form

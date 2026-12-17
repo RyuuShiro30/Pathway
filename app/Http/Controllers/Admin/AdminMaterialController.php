@@ -12,7 +12,14 @@ class AdminMaterialController extends Controller
 {
     public function index(Course $course)
     {
-        $materials = $course->courseMaterials()->get();
+        $materials = $course->courseMaterials()
+            ->with(['quiz' => function ($query) {
+                $query->select('id', 'course_material_id', 'title', 'passing_score', 'is_required')
+                    ->withCount('questions');
+            }])
+            ->orderBy('sequence_order')
+            ->orderBy('id')
+            ->get();
 
         return Inertia::render('Admin/Material/Index', [
             'course' => $course,
@@ -49,11 +56,21 @@ class AdminMaterialController extends Controller
             'sequence_order' => $validated['sequence_order'],
         ]);
 
-        return redirect()->route('admin.courses.materials.index', $course->id);
+        return redirect()
+            ->route('admin.courses.materials.index', $course->id)
+            ->with('success', 'Materi baru berhasil ditambahkan.');
     }
 
     public function edit(CourseMaterial $material)
     {
+        $material->load([
+            'course',
+            'quiz' => function ($query) {
+                $query->select('id', 'course_material_id', 'title', 'passing_score', 'is_required')
+                    ->withCount('questions');
+            },
+        ]);
+
         $course = $material->course;
 
         return Inertia::render('Admin/Material/Edit', [
@@ -66,6 +83,13 @@ class AdminMaterialController extends Controller
                 'video_url' => $material->content_url ?? '',
                 'sequence_order' => $material->sequence_order,
             ],
+            'quizSummary' => $material->quiz ? [
+                'id' => $material->quiz->id,
+                'title' => $material->quiz->title,
+                'passing_score' => (int) $material->quiz->passing_score,
+                'is_required' => (bool) $material->quiz->is_required,
+                'questions_count' => (int) $material->quiz->questions_count,
+            ] : null,
             'existingSections' => $this->getExistingSections($course),
         ]);
     }
@@ -88,7 +112,9 @@ class AdminMaterialController extends Controller
             'sequence_order' => $validated['sequence_order'],
         ]);
 
-        return redirect()->route('admin.courses.materials.index', $material->course_id);
+        return redirect()
+            ->route('admin.courses.materials.index', $material->course_id)
+            ->with('success', 'Materi berhasil diperbarui.');
     }
 
     public function destroy(CourseMaterial $material)
@@ -96,7 +122,9 @@ class AdminMaterialController extends Controller
         $courseId = $material->course_id;
         $material->delete();
 
-        return redirect()->route('admin.courses.materials.index', $courseId);
+        return redirect()
+            ->route('admin.courses.materials.index', $courseId)
+            ->with('success', 'Materi berhasil dihapus.');
     }
 
     private function getExistingSections(Course $course): array

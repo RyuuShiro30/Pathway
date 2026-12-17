@@ -97,7 +97,7 @@ export default function Index({ course, materials = [] }) {
                                     <th className="px-5 py-3.5 min-w-[180px]">
                                         Section
                                     </th>
-                                    <th className="px-5 py-3.5 min-w-[240px]">
+                                    <th className="px-5 py-3.5 min-w-[260px]">
                                         Judul Materi
                                     </th>
                                     <th className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -117,59 +117,94 @@ export default function Index({ course, materials = [] }) {
                                         </td>
                                     </tr>
                                 ) : (
-                                    materials.map((materi) => (
-                                        <tr
-                                            key={materi.id}
-                                            className="hover:bg-slate-50/70 transition-colors"
-                                        >
-                                            <td className="px-5 py-4 text-center whitespace-nowrap">
-                                                <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-bold text-slate-700 tabular-nums">
-                                                    {materi.sequence_order}
-                                                </span>
-                                            </td>
+                                    materials.map((materi) => {
+                                        const quiz = materi.quiz;
+                                        const hasVideo = Boolean(materi.content_url || materi.video_url);
 
-                                            <td className="px-5 py-4 text-xs font-medium text-slate-600">
-                                                <span className="inline-flex rounded-lg bg-slate-100/80 px-2.5 py-1 text-slate-700">
-                                                    {materi.section_name}
-                                                </span>
-                                            </td>
-
-                                            <td className="px-5 py-4">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="font-semibold text-slate-900">
-                                                        {materi.title}
+                                        return (
+                                            <tr
+                                                key={materi.id}
+                                                className="hover:bg-slate-50/70 transition-colors"
+                                            >
+                                                <td className="px-5 py-4 text-center whitespace-nowrap">
+                                                    <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-bold text-slate-700 tabular-nums">
+                                                        {materi.sequence_order}
                                                     </span>
-                                                    {materi.video_url && (
-                                                        <span className="inline-flex items-center rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 ring-1 ring-inset ring-sky-200/70">
-                                                            Video
+                                                </td>
+
+                                                <td className="px-5 py-4 text-xs font-medium text-slate-600">
+                                                    <span className="inline-flex rounded-lg bg-slate-100/80 px-2.5 py-1 text-slate-700">
+                                                        {materi.section_name}
+                                                    </span>
+                                                </td>
+
+                                                <td className="px-5 py-4">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="font-semibold text-slate-900">
+                                                            {materi.title}
                                                         </span>
-                                                    )}
-                                                </div>
-                                            </td>
 
-                                            <td className="px-5 py-4 text-right whitespace-nowrap">
-                                                <div className="inline-flex items-center gap-1.5">
-                                                    <Link
-                                                        href={`/admin/materials/${materi.id}/edit`}
-                                                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-                                                    >
-                                                        Edit
-                                                    </Link>
+                                                        {hasVideo && (
+                                                            <span className="inline-flex items-center rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 ring-1 ring-inset ring-sky-200/70">
+                                                                Video
+                                                            </span>
+                                                        )}
 
-                                                    <button
-                                                        type="button"
-                                                        disabled={deletingId === materi.id}
-                                                        onClick={() => handleDelete(materi)}
-                                                        className="rounded-lg border border-rose-200 bg-rose-50/80 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                                                    >
-                                                        {deletingId === materi.id
-                                                            ? 'Menghapus...'
-                                                            : 'Hapus'}
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
+                                                        {quiz && quiz.questions_count > 0 && (
+                                                            <span
+                                                                className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${
+                                                                    quiz.is_required
+                                                                        ? 'bg-amber-50 text-amber-700 ring-amber-200/80'
+                                                                        : 'bg-emerald-50 text-emerald-700 ring-emerald-200/80'
+                                                                }`}
+                                                            >
+                                                                {quiz.is_required ? 'Kuis Wajib' : 'Kuis Latihan'} · {quiz.questions_count} soal (KKM {quiz.passing_score})
+                                                            </span>
+                                                        )}
+
+                                                        {quiz && quiz.questions_count === 0 && (
+                                                            <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200">
+                                                                Kuis kosong
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-5 py-4 text-right whitespace-nowrap">
+                                                    <div className="inline-flex items-center gap-1.5">
+                                                        <Link
+                                                            href={`/admin/materials/${materi.id}/quiz`}
+                                                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                                                                quiz && quiz.questions_count > 0
+                                                                    ? 'border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-100'
+                                                                    : 'border-amber-200 bg-amber-50/80 text-amber-700 hover:bg-amber-100'
+                                                            }`}
+                                                        >
+                                                            {quiz ? 'Kelola Kuis' : 'Tambah Kuis'}
+                                                        </Link>
+
+                                                        <Link
+                                                            href={`/admin/materials/${materi.id}/edit`}
+                                                            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                                                        >
+                                                            Edit
+                                                        </Link>
+
+                                                        <button
+                                                            type="button"
+                                                            disabled={deletingId === materi.id}
+                                                            onClick={() => handleDelete(materi)}
+                                                            className="rounded-lg border border-rose-200 bg-rose-50/80 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                                                        >
+                                                            {deletingId === materi.id
+                                                                ? 'Menghapus...'
+                                                                : 'Hapus'}
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
                         </table>
