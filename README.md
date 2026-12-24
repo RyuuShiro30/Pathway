@@ -1,58 +1,114 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Pathway
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform pembelajaran berbasis web sebagai media roadmap belajar dan mentoring 1-on-1 bagi mahasiswa dan masyarakat umum di bidang Teknologi Informasi.
 
-## About Laravel
+- **Aplikasi Produksi:** https://pathwayapp.tech/
+- **Repositori:** https://github.com/RyuuShiro30/Pathway
+- **Rilis Akhir:** Tag `milestone-3` (Desember 2026)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Mentee (Student):** Katalog course & silabus bertahap, ruang belajar dengan progress tracker real-time, forum diskusi per course, direktori & filter mentor, booking sesi gratis/berbayar (DP 50% & pelunasan 50%), penjadwalan ulang (reschedule), pembatalan & refund otomatis 48 jam, laporan no-show, ulasan/rating pasca-sesi, riwayat transaksi, Sharing Journey, dan notifikasi.
+- **Mentor:** Pendaftaran & unggah sertifikat, manajemen jadwal ketersediaan mingguan, persetujuan/penolakan booking, pelacakan sesi via ruang Discord, verifikasi pelunasan & proses refund, sistem poin (+100 poin per sesi gratis selesai), serta penukaran poin ke badge dan merchandise.
+- **Admin:** Verifikasi mentor & pengelolaan tautan ruang Discord, CRUD course dan materi, moderasi Sharing Journey dan ulasan, penanganan sengketa no-show & suspensi mentor, antrean tinjauan, serta dashboard ringkasan platform.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Teknologi yang Digunakan
 
-## Learning Laravel
+- **Backend:** Laravel 13, PHP, Eloquent ORM, Laravel Socialite (Google OAuth), Laravel Scheduler
+- **Frontend:** Inertia.js 2, React 18, Tailwind CSS 4, Vite 8
+- **Basis Data:** PostgreSQL (25 tabel domain + 4 tabel pendukung framework)
+- **Penyimpanan Media:** `[sesuaikan: Cloudinary atau Laravel Local Storage (storage/app/public)]`
+- **Pengujian Otomatis:** PHPUnit (`php artisan test`) & Playwright (E2E/Integration)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Prasyarat
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP >= `[8.3]` beserta ekstensi PostgreSQL (`pdo_pgsql`, `pgsql`)
+- Composer
+- Node.js >= `[24.20.0]` dan npm
+- PostgreSQL
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Cara Menjalankan Produk Secara Lokal
 
-## Agentic Development
+1. **Clone repositori (checkout versi rilis akhir):**
+   ```bash
+   git clone [https://github.com/RyuuShiro30/Pathway.git](https://github.com/RyuuShiro30/Pathway.git)
+   cd Pathway
+   git checkout milestone-3
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+2. **Pasang dependensi backend dan frontend:**
+   ```bash
+   composer install
+   npm install
+   ```
 
-```bash
-composer require laravel/boost --dev
+3. **Siapkan berkas environment:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi berikut di berkas `.env`:
+   - `APP_URL=http://127.0.0.1:8000`
+   - `APP_TIMEZONE=Asia/Jakarta`
+   - `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
 
-php artisan boost:install
-```
+4. **Jalankan migrasi dan seeder basis data:**
+   ```bash
+   php artisan migrate --seed
+   ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+5. **Buat symlink penyimpanan lokal (jika menggunakan Local Storage):**
+   ```bash
+   php artisan storage:link
+   ```
 
-## Contributing
+6. **Jalankan server aplikasi dan aset frontend (buka di terminal terpisah):**
+   ```bash
+   # Terminal 1 - Backend Laravel
+   php artisan serve
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   # Terminal 2 - Asset bundler Vite
+   npm run dev
 
-## Code of Conduct
+   # Terminal 3 (Opsional) - Scheduler lokal (auto-cancel, auto-refund, auto-rate)
+   php artisan schedule:work
+   ```
+   Untuk build produksi lokal: `npm run build`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+7. **Akses aplikasi:**
+   Buka `http://127.0.0.1:8000` di peramban.
 
-## Security Vulnerabilities
+## Akun Uji
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Gunakan akun contoh berikut untuk mencoba setiap peran. *(Pastikan kredensial ini hanya berupa akun dummy pengujian dan sudah tersedia di seeder maupun versi produksi.)*
 
-## License
+| Peran | Email | Password | Akses Utama |
+| --- | --- | --- | --- |
+| Admin | `[pathway@admin.com]` | `[password]` | Verifikasi mentor, moderasi, CRUD course, antrean tinjauan |
+| Mentor | `[mentor@test.com]` | `[password]` | Portal mentor, jadwal mingguan, tracking sesi, poin & reward |
+| Mentee (Student) | `[murid@test.com]` | `[password]` | Katalog course, forum, booking mentor, transaksi & ulasan |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Menjalankan Pengujian Otomatis
+
+- **Unit & Feature Test (PHPUnit):**
+  ```bash
+  php artisan test
+  ```
+- **End-to-End & Integration Test (Playwright):**
+  ```bash
+  npx playwright install   # jika browser Playwright belum terpasang
+  npx playwright test
+  ```
+
+Hasil pengujian akhir yang dilaporkan pada Milestone 3: **1.068 / 1.073 skenario lulus (99,53%)** — Playwright 600/600 lulus (100%) dan PHPUnit 468/473 lulus (98,94%).
+
+## Struktur Tim
+
+Kelompok 5 · Kelas SIB-3D · Program Studi D-IV Sistem Informasi Bisnis · Politeknik Negeri Malang
+
+| Nama | NIM |
+| --- | --- |
+| Muhammad Annora Ega Prasetyo | 244107060069 |
+| Fearent Aurellia Permata Sari | 244107060014 |
+| Liliyan Pramudita | 244107060096 |
+| Triskalimatu Sya’adah | 244107060025 |
