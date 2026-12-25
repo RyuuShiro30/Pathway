@@ -17,14 +17,14 @@ Platform pembelajaran berbasis web sebagai media roadmap belajar dan mentoring 1
 - **Backend:** Laravel 13, PHP, Eloquent ORM, Laravel Socialite (Google OAuth), Laravel Scheduler
 - **Frontend:** Inertia.js 2, React 18, Tailwind CSS 4, Vite 8
 - **Basis Data:** PostgreSQL (25 tabel domain + 4 tabel pendukung framework)
-- **Penyimpanan Media:** `[sesuaikan: Cloudinary atau Laravel Local Storage (storage/app/public)]`
+- **Penyimpanan Media:** `sesuaikan: Cloudinary atau Laravel Local Storage (storage/app/public)`
 - **Pengujian Otomatis:** PHPUnit (`php artisan test`) & Playwright (E2E/Integration)
 
 ## Prasyarat
 
-- PHP >= `[8.3]` beserta ekstensi PostgreSQL (`pdo_pgsql`, `pgsql`)
+- PHP >= `8.3` beserta ekstensi PostgreSQL (`pdo_pgsql`, `pgsql`)
 - Composer
-- Node.js >= `[24.20.0]` dan npm
+- Node.js >= `24.20.0` dan npm
 - PostgreSQL
 
 ## Cara Menjalankan Produk Secara Lokal
@@ -84,8 +84,8 @@ Gunakan akun contoh berikut untuk mencoba setiap peran. *(Pastikan kredensial in
 
 | Peran | Email | Password | Akses Utama |
 | --- | --- | --- | --- |
-| Mentor | `[mentor@test.com]` | `[password]` | Portal mentor, jadwal mingguan, tracking sesi, poin & reward |
-| Mentee (Student) | `[murid@test.com]` | `[password]` | Katalog course, forum, booking mentor, transaksi & ulasan |
+| Mentor | `mentor@test.com` | `password` | Portal mentor, jadwal mingguan, tracking sesi, poin & reward |
+| Mentee (Student) | `murid@test.com` | `password` | Katalog course, forum, booking mentor, transaksi & ulasan |
 
 ## Menjalankan Pengujian Otomatis
 
