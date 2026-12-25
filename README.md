@@ -31,7 +31,7 @@ Platform pembelajaran berbasis web sebagai media roadmap belajar dan mentoring 1
 
 1. **Clone repositori (checkout versi rilis akhir):**
    ```bash
-   git clone [https://github.com/RyuuShiro30/Pathway.git](https://github.com/RyuuShiro30/Pathway.git)
+   git clone (https://github.com/RyuuShiro30/Pathway.git)
    cd Pathway
    git checkout milestone-3
    ```
@@ -80,7 +80,7 @@ Platform pembelajaran berbasis web sebagai media roadmap belajar dan mentoring 1
 
 ## Akun Uji
 
-Gunakan akun contoh berikut untuk mencoba setiap peran. *(Pastikan kredensial ini hanya berupa akun dummy pengujian dan sudah tersedia di seeder maupun versi produksi.)*
+Gunakan akun contoh berikut untuk mencoba setiap peran.
 
 | Peran | Email | Password | Akses Utama |
 | --- | --- | --- | --- |
