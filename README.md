@@ -17,7 +17,7 @@ Platform pembelajaran berbasis web sebagai media roadmap belajar dan mentoring 1
 - **Backend:** Laravel 13, PHP, Eloquent ORM, Laravel Socialite (Google OAuth), Laravel Scheduler
 - **Frontend:** Inertia.js 2, React 18, Tailwind CSS 4, Vite 8
 - **Basis Data:** PostgreSQL (25 tabel domain + 4 tabel pendukung framework)
-- **Penyimpanan Media:** `sesuaikan: Cloudinary atau Laravel Local Storage (storage/app/public)`
+- **Penyimpanan Media:** `Cloudinary (Foto profil) atau Laravel Local Storage (storage/app/public)`
 - **Pengujian Otomatis:** PHPUnit (`php artisan test`) & Playwright (E2E/Integration)
 
 ## Prasyarat
