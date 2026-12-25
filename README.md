@@ -84,7 +84,6 @@ Gunakan akun contoh berikut untuk mencoba setiap peran. *(Pastikan kredensial in
 
 | Peran | Email | Password | Akses Utama |
 | --- | --- | --- | --- |
-| Admin | `[pathway@admin.com]` | `[password]` | Verifikasi mentor, moderasi, CRUD course, antrean tinjauan |
 | Mentor | `[mentor@test.com]` | `[password]` | Portal mentor, jadwal mingguan, tracking sesi, poin & reward |
 | Mentee (Student) | `[murid@test.com]` | `[password]` | Katalog course, forum, booking mentor, transaksi & ulasan |
 
